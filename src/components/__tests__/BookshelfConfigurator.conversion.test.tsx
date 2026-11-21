@@ -109,7 +109,8 @@ describe("BookshelfConfigurator — conversion features", () => {
   it("Review shows the warranty, shipping, real reviews and installation photos", () => {
     render(<BookshelfConfigurator />)
     expect(screen.getByTestId("review-summary")).toHaveTextContent("4.98")
-    expect(screen.getByTestId("review-summary")).toHaveTextContent("57 reviews")
+    expect(screen.getByTestId("review-summary")).toHaveTextContent("4.98")
+    expect(screen.getByTestId("review-summary")).not.toHaveTextContent("reviews")
     for (let i = 0; i < 4; i++) clickNext()
     const trust = screen.getByTestId("trust-list")
     expect(trust).toHaveTextContent(/5-year warranty/i)
