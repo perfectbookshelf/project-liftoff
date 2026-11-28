@@ -260,7 +260,8 @@ export function Bookshelf3D({
   backFinish,
 }: Bookshelf3DViewProps & { frameFinish?: string; backFinish?: string }) {
   const maxDepth = Math.max(...shelves.map((s) => s.depth))
-  const showBaguetes = frameFinish && frameFinish !== finish
+  // Every finish carries the front baguette, single-wood ones included.
+  const showBaguetes = !!frameFinish
 
   const renderData = useMemo(() => {
     const boardPositions: Array<{ y: number; depth: number; zOffset: number }> = []

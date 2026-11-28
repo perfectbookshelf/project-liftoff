@@ -37,8 +37,8 @@ function Board({ position, width, depth, finish, zOffset = 0, frameFinish }: {
   const thickness = 0.75
   const strip = 0.5
   const stripHeight = 0.75
-  // Same raised front-and-ends baguette as the straight bookshelf, for two-tone finishes.
-  const hasBaguetes = !!frameFinish && frameFinish !== finish
+  // Same raised front-and-ends baguette as the straight bookshelf.
+  const hasBaguetes = !!frameFinish
   const boardWidth = hasBaguetes ? width - strip * 2 : width
   const boardDepth = hasBaguetes ? depth - strip : depth
   const boardZ = hasBaguetes ? -strip / 2 : 0
