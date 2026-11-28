@@ -45,7 +45,9 @@ describe("photo request details", () => {
   it("requires raised baguettes in the accent finish on every board and module side", () => {
     const prompt = String(photoRenderForm(base).get("prompt"))
     expect(prompt).toContain("BAGUETTES")
-    expect(prompt).toContain("moulding strip, about 3/4 inch wide, in Black")
+    expect(prompt).toContain("about 3/4 inch wide and 1/2 inch thick, in Black")
+    expect(prompt).toContain("stands PROUD")
+    expect(prompt).toContain("LAP OVER the front edge of the horizontal board above and below")
     expect(prompt).toContain("NOT flat edge banding")
   })
   it("lists the open spaces between modules row by row, bottom first", () => {
