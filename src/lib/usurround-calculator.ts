@@ -1,10 +1,12 @@
 import type { ShelfConfig, BookshelfResult } from "./types"
 import { calculateBookshelf } from "./bookshelf-calculator"
+import { U_FREE_ENDS, type LayoutMode } from "./row-layout"
 
 export interface USurroundConfig {
   w1: number; w: number; w2: number
   shelvesLeft: ShelfConfig[]; shelvesFront: ShelfConfig[]; shelvesRight: ShelfConfig[]
   finish: string
+  layout?: LayoutMode | undefined
 }
 
 export interface USurroundResult {
@@ -14,9 +16,9 @@ export interface USurroundResult {
 }
 
 export function calculateUSurround(config: USurroundConfig): USurroundResult {
-  const leftResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w1, shelves: config.shelvesLeft, finish: config.finish })
-  const frontResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w, shelves: config.shelvesFront, finish: config.finish })
-  const rightResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w2, shelves: config.shelvesRight, finish: config.finish })
+  const leftResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w1, shelves: config.shelvesLeft, finish: config.finish, layout: config.layout, freeEnds: U_FREE_ENDS.left })
+  const frontResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w, shelves: config.shelvesFront, finish: config.finish, layout: config.layout, freeEnds: U_FREE_ENDS.front })
+  const rightResult = calculateBookshelf({ type: "bookshelf", totalWidth: config.w2, shelves: config.shelvesRight, finish: config.finish, layout: config.layout, freeEnds: U_FREE_ENDS.right })
   const skuMap = new Map<string, { type: string; quantity: number }>()
   for (const result of [leftResult, frontResult, rightResult]) {
     for (const sku of result.allSkus) {

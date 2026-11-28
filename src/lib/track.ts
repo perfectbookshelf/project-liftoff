@@ -13,6 +13,7 @@
 
 export const FUNNEL_EVENTS = [
   "wizard_view",
+  "layout_change",
   "step_view",
   "preset_selected",
   "email_sheet_open",

@@ -6,6 +6,7 @@ import { OptionalStudioEnvironment } from "./OptionalStudioEnvironment"
 import * as THREE from "three"
 import { Bookshelf3D } from "./Bookshelf3DView"
 import { splitFinish } from "@/lib/finish"
+import { U_FREE_ENDS, type LayoutMode } from "@/lib/row-layout"
 
 export interface USurround3DViewRef {
   captureImage: () => Promise<string>
@@ -19,6 +20,7 @@ export interface USurround3DViewProps {
   modulesLeft?: Array<Array<{ width: number }>>
   modulesFront?: Array<Array<{ width: number }>>
   modulesRight?: Array<Array<{ width: number }>>
+  layout?: LayoutMode | undefined
   finish: string; isMobile?: boolean; hideTooltip?: boolean; fillContainer?: boolean
 }
 
@@ -72,7 +74,7 @@ function CameraController({ w1, w, w2, totalHeight, maxDepth, isMobile, resetKey
 }
 
 function USurroundScene({ props, intF, frameF, backF }: { props: USurround3DViewProps; intF: string; frameF: string; backF: string }) {
-  const { w1, w, w2, shelvesLeft, shelvesFront, shelvesRight, modulesLeft, modulesFront, modulesRight } = props
+  const { w1, w, w2, shelvesLeft, shelvesFront, shelvesRight, modulesLeft, modulesFront, modulesRight, layout } = props
   const backZ = Math.max(w1, w2)
   const backArmDepth = Math.max(...shelvesFront.map(s => s.depth))
 
@@ -82,7 +84,7 @@ function USurroundScene({ props, intF, frameF, backF }: { props: USurround3DView
       <group position={[0, 0, -backZ + backArmDepth]}>
         <Bookshelf3D
           style="bookshelf" width={w} shelves={shelvesFront} finish={intF} frameFinish={frameF} backFinish={backF}
-          modules={modulesFront}
+          modules={modulesFront} layout={layout} freeEnds={U_FREE_ENDS.front}
         />
       </group>
 
@@ -90,7 +92,7 @@ function USurroundScene({ props, intF, frameF, backF }: { props: USurround3DView
       <group position={[-w / 2, 0, -backZ + w1 / 2]} rotation={[0, Math.PI / 2, 0]}>
         <Bookshelf3D
           style="bookshelf" width={w1} shelves={shelvesLeft} finish={intF} frameFinish={frameF} backFinish={backF}
-          modules={modulesLeft}
+          modules={modulesLeft} layout={layout} freeEnds={U_FREE_ENDS.left}
         />
       </group>
 
@@ -98,7 +100,7 @@ function USurroundScene({ props, intF, frameF, backF }: { props: USurround3DView
       <group position={[w / 2, 0, -backZ + w2 / 2]} rotation={[0, -Math.PI / 2, 0]}>
         <Bookshelf3D
           style="bookshelf" width={w2} shelves={shelvesRight} finish={intF} frameFinish={frameF} backFinish={backF}
-          modules={modulesRight}
+          modules={modulesRight} layout={layout} freeEnds={U_FREE_ENDS.right}
         />
       </group>
     </group>

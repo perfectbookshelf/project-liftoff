@@ -67,6 +67,21 @@ export function buildOrderProperties(config: any): { properties: Prop[]; summary
     summary = `${width ?? "?"}" W`
   }
   if (!count) props.push({ name: "Shelf Configuration", value: "No shelves configured" })
+  // The workshop needs to know which rows have their end modules stepped in.
+  if (config?.layout === "even" || config?.layout === "uneven") {
+    props.push({ name: "Layout", value: config.layout === "uneven" ? "Uneven" : "Even" })
+    if (config.layout === "uneven") {
+      const stepped = (Array.isArray(config?.steppedRows) ? config.steppedRows : [])
+        .map((row: unknown) => Math.trunc(Number(row)))
+        .filter((row: number) => row >= 1 && row <= 40)
+      props.push({
+        name: "Stepped-in Shelves",
+        value: stepped.length
+          ? `${stepped.join(", ")} (modules 3" in from each open end; boards full length)`
+          : "None (too narrow to step in)",
+      })
+    }
+  }
   props.push({ name: "Finish", value: config?.finish || "Not selected" })
 
   return {

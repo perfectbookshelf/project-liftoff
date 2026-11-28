@@ -1,5 +1,6 @@
 import type { ShelfConfig } from "./types"
 import { calculateBookshelf } from "./bookshelf-calculator"
+import { nominalRowInsets, resolveRowInsets, type LayoutMode, type RowInsets } from "./row-layout"
 
 export type SlopeDirection = "left" | "right" | "both"
 
@@ -107,23 +108,32 @@ function calculateModulesForWidth(totalWidth: number): Array<{ width: number }> 
   return moduleWidths.map(w => ({ width: w }))
 }
 
-export function calculateCathedral(W: number, H: number, H1: number, shelves: ShelfConfig[], direction: SlopeDirection, finish: string) {
+export function calculateCathedral(W: number, H: number, H1: number, shelves: ShelfConfig[], direction: SlopeDirection, finish: string, layout: LayoutMode = "even") {
   const rows = computeCathedralRows(W, H, H1, shelves, direction)
+  const rowInsets: RowInsets[] = []
   const modulesPerRow: Array<Array<{ width: number }>> = []
   // Find the max width (base width) - rows at full width share a continuous module sequence
   const baseWidth = rows.length > 0 ? Math.max(...rows.map(r => r.availableWidth)) : W
   let carryIdx = 0
-  for (const row of rows) {
-    if (Math.abs(row.availableWidth - baseWidth) < 0.01) {
-      // Full-width row: use carried sequence like standard bookshelf
-      const result = calculateModulesForWidthSequenced(row.availableWidth, carryIdx)
-      modulesPerRow.push(result.modules)
-      carryIdx = result.nextModuleIndex
-    } else {
-      // Narrower row: fresh module set
-      modulesPerRow.push(calculateModulesForWidth(row.availableWidth))
+  rows.forEach((row, index) => {
+    // Full-width rows share a carried sequence like a standard bookshelf;
+    // narrower rows under the slope start a fresh module set.
+    const isBase = Math.abs(row.availableWidth - baseWidth) < 0.01
+    const pick = (span: number) => isBase
+      ? calculateModulesForWidthSequenced(span, carryIdx)
+      : { modules: calculateModulesForWidth(span), nextModuleIndex: carryIdx }
+    // Stepped-in rows measure 3" from their own ends, the sloped end included.
+    const nominal = nominalRowInsets(index, layout)
+    let picked = pick(row.availableWidth - nominal.left - nominal.right)
+    let inset = resolveRowInsets(row.availableWidth, picked.modules.map(m => m.width), index, layout)
+    if (nominal.left + nominal.right > 0 && inset.left + inset.right === 0) {
+      picked = pick(row.availableWidth)
+      inset = resolveRowInsets(row.availableWidth, picked.modules.map(m => m.width), index, layout)
     }
-  }
+    modulesPerRow.push(picked.modules)
+    rowInsets.push(inset)
+    carryIdx = picked.nextModuleIndex
+  })
   const rowResults = rows.map((row) => {
     try {
       const result = calculateBookshelf({ type: "bookshelf", totalWidth: row.availableWidth, shelves: row.shelves, finish })
@@ -153,5 +163,5 @@ export function calculateCathedral(W: number, H: number, H1: number, shelves: Sh
     return sum + (row.availableWidth * shelfHeight) / 144
   }, 0) + transitionArea
   const totalModules = modulesPerRow.reduce((sum, mods) => sum + mods.length, 0)
-  return { rows, rowResults, allSkus, totalArea, totalModules, modulesPerRow }
+  return { rows, rowResults, allSkus, totalArea, totalModules, modulesPerRow, rowInsets }
 }

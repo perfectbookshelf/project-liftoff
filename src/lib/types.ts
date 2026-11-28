@@ -1,3 +1,5 @@
+import type { FreeEnds, LayoutMode, RowInsets } from "./row-layout"
+
 export interface ShelfConfig {
   height: number
   depth: number
@@ -12,6 +14,10 @@ export interface BookshelfConfig {
   shelves: ShelfConfig[]
   shelves2?: ShelfConfig[]
   finish: string
+  /** "uneven" steps every second row in 3" at its free ends. Defaults to "even". */
+  layout?: LayoutMode | undefined
+  /** Ends of this run that do not meet another wall. Defaults to both. */
+  freeEnds?: FreeEnds | undefined
 }
 
 export interface ModuleConfig {
@@ -41,6 +47,8 @@ export interface ShelfResult {
     width: number
     skus: SKU[]
   }[]
+  /** Inches the end modules sit in from each end of the board. */
+  inset?: RowInsets
 }
 
 export interface BookshelfResult {

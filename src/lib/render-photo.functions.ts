@@ -7,6 +7,7 @@ interface RenderInput {
   dimensions: string;
   finishId?: string;
   moduleCounts?: number[];
+  steppedRows?: number[];
 }
 
 export const renderPhotoreal = createServerFn({ method: "POST" })
@@ -25,6 +26,9 @@ export const renderPhotoreal = createServerFn({ method: "POST" })
       finishId: String(input.finishId || "").slice(0, 60),
       moduleCounts: Array.isArray(input.moduleCounts)
         ? input.moduleCounts.slice(0, 12).map((count) => Math.trunc(Number(count))).filter((count) => count > 0 && count <= 12)
+        : [],
+      steppedRows: Array.isArray(input.steppedRows)
+        ? input.steppedRows.slice(0, 12).map((row) => Math.trunc(Number(row))).filter((row) => row >= 1 && row <= 12)
         : [],
     };
   })

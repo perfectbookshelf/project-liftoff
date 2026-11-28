@@ -9,6 +9,8 @@ import { WOOD_COLORS, useWoodTexture } from "@/lib/wood-textures"
 import { splitFinish } from "@/lib/finish"
 import { PhotoCanvasCapture, type PhotoCapture, type PhotoCaptureOptions } from "./PhotoCanvasCapture"
 
+import { moduleStarts, resolveRowInsets, type LayoutMode } from "@/lib/row-layout"
+
 export interface Cathedral3DViewRef {
   captureImage: (options?: PhotoCaptureOptions) => Promise<string>
 }
@@ -18,6 +20,7 @@ interface Cathedral3DViewProps {
   direction: string
   rows: Array<{ yPosition: number; availableWidth: number; shelves: { height: number; depth: number }[] }>
   modulesPerRow: Array<Array<{ width: number }>>
+  layout?: LayoutMode | undefined
   finish: string; isMobile?: boolean; hideTooltip?: boolean; fillContainer?: boolean
 }
 
@@ -108,7 +111,8 @@ function ModuleBox({ position, width, height, depth, internalFinish, frameFinish
   )
 }
 
-function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frameFinish, backFinish, direction }: {
+function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frameFinish, backFinish, direction, layout = "even" }: {
+  layout?: LayoutMode | undefined
   rows: Cathedral3DViewProps["rows"]; modulesPerRow: Cathedral3DViewProps["modulesPerRow"]
   maxWidth: number; internalFinish: string; frameFinish: string; backFinish: string; direction: string
 }) {
@@ -156,13 +160,11 @@ function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frame
       )
 
       const rowModules = modulesPerRow[rowIndex] || []
-      const totalModuleWidth = rowModules.reduce((s, m) => s + m.width, 0)
-      const numSpaces = rowModules.length - 1
-      const totalSpace = rowWidth - totalModuleWidth
-      const spaceWidth = numSpaces > 0 ? totalSpace / numSpaces : 0
-
-      let mx = -rowWidth / 2 + xOffset
+      // Stepped-in rows start 3" in from each end of their own board.
+      const rowWidths = rowModules.map((m) => m.width)
+      const starts = moduleStarts(rowWidth, rowWidths, resolveRowInsets(rowWidth, rowWidths, rowIndex, layout))
       rowModules.forEach((mod, modIndex) => {
+        const mx = -rowWidth / 2 + xOffset + (starts[modIndex] ?? 0)
         els.push(
           <ModuleBox
             key={`module-${rowIndex}-${modIndex}`}
@@ -176,12 +178,11 @@ function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frame
             zOffset={zOffset}
           />
         )
-        mx += mod.width + spaceWidth
       })
     })
 
     return els
-  }, [rows, modulesPerRow, maxWidth, maxDepth, internalFinish, frameFinish, backFinish, direction])
+  }, [rows, modulesPerRow, maxWidth, maxDepth, internalFinish, frameFinish, backFinish, direction, layout])
 
   return <group>{elements}</group>
 }
@@ -232,7 +233,7 @@ function CameraController({ width, totalHeight, maxDepth, isMobile, resetKey }: 
 }
 
 export const Cathedral3DView = forwardRef<Cathedral3DViewRef, Cathedral3DViewProps>(
-  function Cathedral3DView({ W, H, H1, direction, rows, modulesPerRow, finish, isMobile, hideTooltip, fillContainer }, ref) {
+  function Cathedral3DView({ W, H, H1, direction, rows, modulesPerRow, layout, finish, isMobile, hideTooltip, fillContainer }, ref) {
     const { internalFinish, frameFinish, backFinish } = splitFinish(finish)
     const [resetCount, setResetCount] = useState(0)
 
@@ -280,6 +281,7 @@ export const Cathedral3DView = forwardRef<Cathedral3DViewRef, Cathedral3DViewPro
               <CathedralShelf3D
                 rows={rows}
                 modulesPerRow={modulesPerRow}
+                layout={layout}
                 maxWidth={W}
                 internalFinish={internalFinish}
                 frameFinish={frameFinish}

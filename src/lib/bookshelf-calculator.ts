@@ -1,4 +1,5 @@
 import type { BookshelfConfig, BookshelfResult, BoardResult, ShelfResult, SKU } from "./types"
+import { BOTH_ENDS_FREE, CORNER_FREE_ENDS, NO_INSETS, nominalRowInsets, resolveRowInsets, type FreeEnds, type LayoutMode } from "./row-layout"
 
 const MODULE_WIDTHS = [7.25, 9.5, 11.75, 14, 16.25, 18.5, 20.75, 23]
 const MAX_BOARD_WIDTH = 50
@@ -15,8 +16,8 @@ export function calculateBookshelf(config: BookshelfConfig): BookshelfResult {
 function calculateCornerBookshelf(config: BookshelfConfig): BookshelfResult {
   const width2 = config.width2 || 50
   const shelves2 = config.shelves2 || config.shelves
-  const section1 = calculateStraightBookshelf({ ...config })
-  const section2 = calculateStraightBookshelf({ ...config, totalWidth: width2, shelves: shelves2 })
+  const section1 = calculateStraightBookshelf({ ...config, freeEnds: CORNER_FREE_ENDS.arm1 })
+  const section2 = calculateStraightBookshelf({ ...config, totalWidth: width2, shelves: shelves2, freeEnds: CORNER_FREE_ENDS.arm2 })
   const combinedBoards = [
     ...section1.boards,
     ...section2.boards.map(b => ({ ...b, shelfIndex: b.shelfIndex + section1.boards.length })),
@@ -70,7 +71,7 @@ function calculateStraightBookshelf(config: BookshelfConfig): BookshelfResult {
     const shelf = config.shelves[i]
     const groupKey = `${shelf.height}-${shelf.depth}`
     const currentModuleIndex = groupModuleIndex.get(groupKey) || 0
-    const result = calculateShelfModules(config.totalWidth, shelf.height as 12 | 14, shelf.depth as 7 | 10 | 13, i, currentModuleIndex)
+    const result = calculateShelfModules(config.totalWidth, shelf.height as 12 | 14, shelf.depth as 7 | 10 | 13, i, currentModuleIndex, config.layout ?? "even", config.freeEnds ?? BOTH_ENDS_FREE)
     shelves.push(result.shelf)
     let nextIndex = result.nextModuleIndex
     if (nextIndex >= MODULE_WIDTHS.length) nextIndex = 0
@@ -140,7 +141,23 @@ function getBoardSkus(width: number, depth: 7 | 10 | 13): SKU[] {
 function calculateShelfModules(
   totalWidth: number, height: 12 | 14, depth: 7 | 10 | 13,
   shelfIndex: number, startModuleIndex: number,
+  layout: LayoutMode = "even", freeEnds: FreeEnds = BOTH_ENDS_FREE,
 ): { shelf: ShelfResult; nextModuleIndex: number } {
+  // A stepped-in row runs the same distribution rule on the narrower span.
+  const nominal = nominalRowInsets(shelfIndex, layout, freeEnds)
+  const stepped = nominal.left + nominal.right > 0
+  let picked = pickModuleWidths(totalWidth - nominal.left - nominal.right, startModuleIndex)
+  let inset = resolveRowInsets(totalWidth, picked.moduleWidths, shelfIndex, layout, freeEnds)
+  if (stepped && inset.left + inset.right === 0) {
+    // Too narrow to step in: the row stays flush across the full width.
+    picked = pickModuleWidths(totalWidth, startModuleIndex)
+    inset = NO_INSETS
+  }
+  const modules = picked.moduleWidths.map((width) => ({ width, skus: getModuleSkus(width, height, depth) }))
+  return { shelf: { height, depth, modules, inset }, nextModuleIndex: picked.nextModuleIndex }
+}
+
+function pickModuleWidths(totalWidth: number, startModuleIndex: number): { moduleWidths: number[]; nextModuleIndex: number } {
   const moduleWidths: number[] = []
   let currentModuleIndex = startModuleIndex
   moduleWidths.push(MODULE_WIDTHS[currentModuleIndex])
@@ -160,8 +177,7 @@ function calculateShelfModules(
     freeSpace = totalWidth - currentWidth
     maxAllowedFreeSpace = MAX_GAP * (moduleWidths.length - 1)
   }
-  const modules = moduleWidths.map((width) => ({ width, skus: getModuleSkus(width, height, depth) }))
-  return { shelf: { height, depth, modules }, nextModuleIndex: currentModuleIndex }
+  return { moduleWidths, nextModuleIndex: currentModuleIndex }
 }
 
 function getModuleSkus(width: number, height: 12 | 14, depth: 7 | 10 | 13): SKU[] {

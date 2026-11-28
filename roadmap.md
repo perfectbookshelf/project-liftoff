@@ -27,3 +27,11 @@
 - [x] Enable Shopify checkout-entered discount codes on both designer checkout paths
 - [x] Verify BLACK20 on a $1,372 quote and remove unpaid test quotes
 - [ ] Repair the customer's existing checkout — waiting for her checkout link
+
+# Uneven layout (2026-11-28)
+- [x] Shared row rule: every second row from the bottom fits its modules in width minus 6" (3" each free end); boards unchanged
+- [x] Apply to Bookshelf, Corner, U-Surround and Cathedral 3D
+- [x] Uneven | Even switch on the 3D preview, Uneven first for new designs, remembered with the design
+- [x] Pass layout to photo request, order details and saved quote
+- [ ] Generate one real Uneven photo and run one test checkout to confirm the image and the Layout line
+- [ ] Refresh the stale step screenshot baselines (tests/__screenshots__/step-visual)

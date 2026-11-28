@@ -8,6 +8,7 @@ import * as THREE from "three"
 import { WOOD_COLORS, useWoodTexture } from "@/lib/wood-textures"
 import { splitFinish } from "@/lib/finish"
 import { PhotoCanvasCapture, type PhotoCapture, type PhotoCaptureOptions } from "./PhotoCanvasCapture"
+import { BOTH_ENDS_FREE, CORNER_FREE_ENDS, moduleStarts, resolveRowInsets, type FreeEnds, type LayoutMode } from "@/lib/row-layout"
 
 interface Shelf {
   height: number
@@ -24,6 +25,10 @@ interface Bookshelf3DViewProps {
   modules?: Array<Array<{ width: number }>>
   modules2?: Array<Array<{ width: number }>>
   cornerVariant?: "outside" | "inside"
+  /** "uneven" steps every second row in 3" at its free ends. */
+  layout?: LayoutMode | undefined
+  /** Ends of this run that do not meet another wall. */
+  freeEnds?: FreeEnds | undefined
   isMobile?: boolean
   hideTooltip?: boolean
 }
@@ -258,6 +263,8 @@ export function Bookshelf3D({
   modules,
   frameFinish,
   backFinish,
+  layout = "even",
+  freeEnds = BOTH_ENDS_FREE,
 }: Bookshelf3DViewProps & { frameFinish?: string; backFinish?: string }) {
   const maxDepth = Math.max(...shelves.map((s) => s.depth))
   // Every finish carries the front baguette, single-wood ones included.
@@ -312,16 +319,13 @@ export function Bookshelf3D({
     shelves.forEach((shelf, shelfIndex) => {
       const shelfZOffset = -(maxDepth - shelf.depth)
       const shelfModuleWidths = modules?.[shelfIndex]?.map((m) => m.width) || []
-      const totalModuleWidth = shelfModuleWidths.reduce((sum, w) => sum + w, 0)
-      const numSpaces = shelfModuleWidths.length - 1
-      const totalSpaceWidth = width - totalModuleWidth
-      const spaceWidth = numSpaces > 0 ? totalSpaceWidth / numSpaces : 0
-
-      let xOffset = -width / 2
+      // Stepped-in rows start 3" in from each free end; boards keep full width.
+      const insets = resolveRowInsets(width, shelfModuleWidths, shelfIndex, layout, freeEnds)
+      const starts = moduleStarts(width, shelfModuleWidths, insets)
       const groupPositionY = renderData.moduleStartYs[shelfIndex] || 0
 
       shelfModuleWidths.forEach((moduleWidth, moduleIndex) => {
-        const pos: [number, number, number] = [xOffset + moduleWidth / 2, groupPositionY, 0]
+        const pos: [number, number, number] = [-width / 2 + (starts[moduleIndex] ?? 0) + moduleWidth / 2, groupPositionY, 0]
         elements.push(
           <ModuleBox
             key={`${shelfIndex}-${moduleIndex}-${finish}-${frameFinish || finish}`}
@@ -335,12 +339,11 @@ export function Bookshelf3D({
             zOffset={shelfZOffset}
           />,
         )
-        xOffset += moduleWidth + spaceWidth
       })
     })
 
     return elements
-  }, [shelves, maxDepth, modules, width, finish, frameFinish, backFinish, renderData])
+  }, [shelves, maxDepth, modules, width, finish, frameFinish, backFinish, renderData, layout, freeEnds])
 
   return (
     <group>
@@ -383,6 +386,7 @@ function CornerBookshelf3D({
   modules2,
   frameFinish,
   backFinish,
+  layout,
 }: Bookshelf3DViewProps & { frameFinish?: string; backFinish?: string }) {
   const arm2Shelves = shelves2 || shelves
   const maxDepth2 = Math.max(...arm2Shelves.map((s) => s.depth))
@@ -402,6 +406,8 @@ function CornerBookshelf3D({
           frameFinish={frameFinish}
           backFinish={backFinish}
           modules={modules}
+          layout={layout}
+          freeEnds={CORNER_FREE_ENDS.arm1}
         />
       </group>
       <group
@@ -416,6 +422,8 @@ function CornerBookshelf3D({
           frameFinish={frameFinish}
           backFinish={backFinish}
           modules={modules2 || modules}
+          layout={layout}
+          freeEnds={CORNER_FREE_ENDS.arm2}
         />
       </group>
     </group>
@@ -432,6 +440,7 @@ function InsideCornerBookshelf3D({
   modules2,
   frameFinish,
   backFinish,
+  layout,
 }: Bookshelf3DViewProps & { frameFinish?: string; backFinish?: string }) {
   const arm2Shelves = shelves2 || shelves
 
@@ -452,6 +461,8 @@ function InsideCornerBookshelf3D({
           frameFinish={frameFinish}
           backFinish={backFinish}
           modules={modules}
+          layout={layout}
+          freeEnds={CORNER_FREE_ENDS.arm1}
         />
       </group>
       <group
@@ -466,6 +477,8 @@ function InsideCornerBookshelf3D({
           frameFinish={frameFinish}
           backFinish={backFinish}
           modules={modules2 || modules}
+          layout={layout}
+          freeEnds={CORNER_FREE_ENDS.arm2}
         />
       </group>
     </group>
@@ -568,7 +581,7 @@ function CameraController({
 export const Bookshelf3DView = forwardRef<
   Bookshelf3DViewRef,
   Omit<Bookshelf3DViewProps, "frameFinish"> & { hideTooltip?: boolean; fillContainer?: boolean }
->(function Bookshelf3DView({ style, width, width2, shelves, shelves2, finish, modules, modules2, cornerVariant, isMobile, hideTooltip, fillContainer }, ref) {
+>(function Bookshelf3DView({ style, width, width2, shelves, shelves2, finish, modules, modules2, cornerVariant, layout, isMobile, hideTooltip, fillContainer }, ref) {
   const { internalFinish, frameFinish, backFinish } = splitFinish(finish)
   const [resetCount, setResetCount] = useState(0)
 
@@ -662,6 +675,7 @@ export const Bookshelf3DView = forwardRef<
               backFinish={backFinish}
               modules={modules}
               modules2={modules2}
+              layout={layout}
             />
           ) : style === "corner" ? (
             <CornerBookshelf3D
@@ -675,6 +689,7 @@ export const Bookshelf3DView = forwardRef<
               backFinish={backFinish}
               modules={modules}
               modules2={modules2}
+              layout={layout}
             />
           ) : (
             <group name="photo-furniture" position={[0, totalHeight * 0.16, 0]}>
@@ -686,6 +701,7 @@ export const Bookshelf3DView = forwardRef<
                 frameFinish={frameFinish}
                 backFinish={backFinish}
                 modules={modules}
+                layout={layout}
               />
             </group>
           )}

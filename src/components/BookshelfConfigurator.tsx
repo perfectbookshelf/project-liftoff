@@ -19,6 +19,7 @@ import iconCathedral from "@/assets/icons/Cathedral.png"
 import iconUModel from "@/assets/icons/U-Model.png"
 import type { BookshelfConfig, ShelfConfig, BookshelfType, BookshelfResult } from "@/lib/types"
 import { calculateBookshelf } from "@/lib/bookshelf-calculator"
+import { CORNER_FREE_ENDS, U_FREE_ENDS, parseLayoutMode, steppedRowNumbers, type LayoutMode } from "@/lib/row-layout"
 import type { Bookshelf3DViewRef } from "./Bookshelf3DView"
 import type { Cathedral3DViewRef } from "./Cathedral3DView"
 
@@ -251,6 +252,8 @@ export function BookshelfConfigurator() {
   const [cornerVariant, setCornerVariant] = useState<CornerVariant>(saved.cornerVariant ?? "outside")
   const [width, setWidth] = useState<number>(saved.width ?? defaultWidth)
   const [width2, setWidth2] = useState<number>(saved.width2 ?? 50)
+  // New designs start uneven; a design saved before the layout choice existed stays even.
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("uneven")
   // New designs start at White Oak; returning designs restore their chosen finish.
   const [selectedFinish, setSelectedFinish] = useState<string>("Oak/Oak")
   const [shelves, setShelves] = useState<ShelfConfig[]>(saved.shelves ?? [
@@ -290,7 +293,7 @@ export function BookshelfConfigurator() {
   const handlePreviewUnavailable = React.useCallback(() => setPreviewUnavailable(true), [])
   const callRenderPhoto = useServerFn(renderPhotoreal)
   const photoRevision = useRef(0)
-  const photoConfigKey = JSON.stringify({ mainType, selectedFinish, width, width2, shelves, shelves2, cathW, cathH, cathH1, cathDir, cornerVariant, uW1, uW, uW2 })
+  const photoConfigKey = JSON.stringify({ mainType, selectedFinish, width, width2, shelves, shelves2, cathW, cathH, cathH1, cathDir, cornerVariant, uW1, uW, uW2, layoutMode })
   const latestPhotoConfig = useRef(photoConfigKey)
   latestPhotoConfig.current = photoConfigKey
   useEffect(() => {
@@ -358,6 +361,7 @@ export function BookshelfConfigurator() {
     setCornerVariant(restored.cornerVariant ?? "outside")
     setWidth(restored.width ?? defaultWidth)
     setWidth2(restored.width2 ?? 50)
+    setLayoutMode(parseLayoutMode(restored.layoutMode, restored.mainType ? "even" : "uneven"))
     setSelectedFinish(FINISH_OPTIONS.find(f => f.id === restored.selectedFinish && !f.comingSoon)?.id ?? "Oak/Oak")
     const restoredEmail = loadQuoteEmail()
     const restoredStep = Number.isInteger(restored.stepIndex) ? Math.max(0, Math.min(4, restored.stepIndex)) : 0
@@ -380,13 +384,13 @@ export function BookshelfConfigurator() {
   useEffect(() => {
     if (!storageRestored) return
     safeSetItem("bookshelf-config", JSON.stringify({
-      mainType, cornerVariant, width, width2, selectedFinish, shelves, shelves2, stepIndex,
+      mainType, cornerVariant, width, width2, selectedFinish, shelves, shelves2, stepIndex, layoutMode,
       uW1, uW, uW2,
       cathW, cathH, cathH1, cathDir,
     }))
     setCheckoutError(null)
     setReadyCheckoutUrl(null)
-  }, [mainType, cornerVariant, width, width2, selectedFinish, shelves, shelves2,
+  }, [mainType, cornerVariant, width, width2, selectedFinish, shelves, shelves2, layoutMode,
       uW1, uW, uW2, cathW, cathH, cathH1, cathDir, storageRestored])
 
   useEffect(() => {
@@ -418,12 +422,13 @@ export function BookshelfConfigurator() {
         totalWidth: width, shelves, finish: selectedFinish,
         width2: mainType === "corner" && !isInsideCorner ? width2 : undefined,
         shelves2: mainType === "corner" && !isInsideCorner ? shelves2 : undefined,
+        layout: layoutMode,
       }
 
       let calcResult: BookshelfResult
       if (isInsideCorner) {
-        const arm1 = calculateBookshelf({ type: "bookshelf", totalWidth: width, shelves, finish: selectedFinish })
-        const arm2 = calculateBookshelf({ type: "bookshelf", totalWidth: width2, shelves: shelves2, finish: selectedFinish })
+        const arm1 = calculateBookshelf({ type: "bookshelf", totalWidth: width, shelves, finish: selectedFinish, layout: layoutMode, freeEnds: CORNER_FREE_ENDS.arm1 })
+        const arm2 = calculateBookshelf({ type: "bookshelf", totalWidth: width2, shelves: shelves2, finish: selectedFinish, layout: layoutMode, freeEnds: CORNER_FREE_ENDS.arm2 })
         const skuMap = new Map<string, { type: string; quantity: number }>()
         for (const sku of [...arm1.allSkus, ...arm2.allSkus]) {
           const existing = skuMap.get(sku.name)
@@ -456,7 +461,7 @@ export function BookshelfConfigurator() {
     } catch {
       return { result: null, totalPrice: 0, totalArea: 0 }
     }
-  }, [bookshelfType, width, width2, shelves, shelves2, selectedFinish, totalHeight, mainType, maxShelfDepth, cornerVariant,
+  }, [bookshelfType, width, width2, shelves, shelves2, selectedFinish, totalHeight, mainType, maxShelfDepth, cornerVariant, layoutMode,
       uW1, uW, uW2, cathW, cathH, cathH1])
 
 
@@ -522,11 +527,28 @@ export function BookshelfConfigurator() {
   const corner3DModules = useMemo(() => {
     if (mainType !== "corner") return { arm1: undefined, arm2: undefined }
     try {
-      const arm1 = calculateBookshelf({ type: "bookshelf", totalWidth: width, shelves, finish: selectedFinish })
-      const arm2 = calculateBookshelf({ type: "bookshelf", totalWidth: width2, shelves: shelves2, finish: selectedFinish })
+      const arm1 = calculateBookshelf({ type: "bookshelf", totalWidth: width, shelves, finish: selectedFinish, layout: layoutMode, freeEnds: CORNER_FREE_ENDS.arm1 })
+      const arm2 = calculateBookshelf({ type: "bookshelf", totalWidth: width2, shelves: shelves2, finish: selectedFinish, layout: layoutMode, freeEnds: CORNER_FREE_ENDS.arm2 })
       return { arm1: arm1.shelves.map((s) => s.modules), arm2: arm2.shelves.map((s) => s.modules) }
     } catch { return { arm1: undefined, arm2: undefined } }
-  }, [mainType, width, width2, shelves, shelves2, selectedFinish])
+  }, [mainType, width, width2, shelves, shelves2, selectedFinish, layoutMode])
+
+  // Rows whose end modules really sit 3" in, bottom row = 1, for the photo and the order.
+  const steppedRows = useMemo(() => {
+    if (layoutMode !== "uneven") return [] as number[]
+    try {
+      if (mainType === "cathedral") {
+        return steppedRowNumbers(calculateCathedral(cathW, cathH, cathH1, shelves, cathDir, selectedFinish, layoutMode).rowInsets)
+      }
+      const primary = mainType === "usurround"
+        ? calculateBookshelf({ type: "bookshelf", totalWidth: uW1, shelves, finish: selectedFinish, layout: layoutMode, freeEnds: U_FREE_ENDS.left })
+        : calculateBookshelf({
+            type: "bookshelf", totalWidth: width, shelves, finish: selectedFinish, layout: layoutMode,
+            freeEnds: mainType === "corner" ? CORNER_FREE_ENDS.arm1 : undefined,
+          })
+      return steppedRowNumbers(primary.shelves.map((s) => s.inset ?? { left: 0, right: 0 }))
+    } catch { return [] as number[] }
+  }, [layoutMode, mainType, cathW, cathH, cathH1, cathDir, shelves, selectedFinish, uW1, width])
 
   const addShelf = () => {
     if (shelves.length < 8) {
@@ -578,6 +600,8 @@ export function BookshelfConfigurator() {
       uSurround: mainType === "usurround" ? { w1: uW1, w: uW, w2: uW2 } : undefined,
       cathedral: mainType === "cathedral" ? { width: cathW, lowHeight: cathH, highHeight: cathH1, direction: cathDir } : undefined,
       finish: finishLabel,
+      layout: layoutMode,
+      steppedRows,
       totalArea: totalArea.toFixed(2),
       pricePerSqFt: finishOption?.price.toFixed(2) || "0.00",
       totalDimensions: `${toFraction(width)} x ${toFraction(totalHeight)}`,
@@ -630,6 +654,7 @@ export function BookshelfConfigurator() {
     setMainType("bookshelf")
     setCornerVariant("outside")
     setWidth(defaultWidth)
+    setLayoutMode("uneven")
     setWidth2(50)
     const defaultShelves: ShelfConfig[] = [
       { height: 14, depth: 14 }, { height: 14, depth: 14 },
@@ -669,6 +694,7 @@ export function BookshelfConfigurator() {
     width,
     width2: mainType === "corner" ? width2 : undefined,
     selectedFinish,
+    layout: layoutMode,
     shelves,
     shelves2: mainType === "corner" ? shelves2 : undefined,
     uSurround:
@@ -1104,7 +1130,7 @@ export function BookshelfConfigurator() {
       let moduleRows: Array<Array<unknown>> = []
       try {
         moduleRows = mainType === "cathedral"
-          ? calculateCathedral(cathW, cathH, cathH1, shelves, cathDir, selectedFinish).modulesPerRow
+          ? calculateCathedral(cathW, cathH, cathH1, shelves, cathDir, selectedFinish, layoutMode).modulesPerRow
           : (result?.shelves.map((s) => s.modules) ?? [])
       } catch { /* The photo still works without the bay list. */ }
       const res = await callRenderPhoto({
@@ -1115,6 +1141,7 @@ export function BookshelfConfigurator() {
           typeLabel: activeType.label,
           dimensions: dims,
           moduleCounts: moduleRows.map((row) => row.length),
+          steppedRows,
         },
       })
       if (revision !== photoRevision.current || requestKey !== latestPhotoConfig.current) return
@@ -1369,12 +1396,14 @@ export function BookshelfConfigurator() {
             finish={selectedFinish}
             W={cathW} H={cathH} H1={cathH1} direction={cathDir}
             shelves={shelves}
+            layout={layoutMode}
           />
         ) : mainType === "usurround" ? (
           <USurroundLivePreview
             finish={selectedFinish}
             w1={uW1} w={uW} w2={uW2}
             shelves={shelves}
+            layout={layoutMode}
           />
         ) : result ? (
           <Bookshelf3DView
@@ -1388,6 +1417,7 @@ export function BookshelfConfigurator() {
             modules={mainType === "corner" ? corner3DModules.arm1 : result.shelves.map((s) => s.modules)}
             modules2={mainType === "corner" ? corner3DModules.arm2 : undefined}
             cornerVariant={mainType === "corner" ? cornerVariant : undefined}
+            layout={layoutMode}
             isMobile={false}
             hideTooltip
             fillContainer
@@ -1398,7 +1428,32 @@ export function BookshelfConfigurator() {
         </React.Suspense>
         </Safe3DPreview>
       </div>
-      
+      {/* Plain DOM over the canvas: never part of the checkout image or photo reference. */}
+      <div
+        role="group"
+        aria-label="Module layout"
+        data-testid="layout-switch"
+        className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 inline-flex rounded-full border border-border bg-background/90 p-0.5 shadow-xs"
+      >
+        {(["uneven", "even"] as const).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={layoutMode === mode}
+            onClick={() => {
+              if (layoutMode === mode) return
+              setLayoutMode(mode)
+              track("layout_change", { layout: mode, step: stepIndex, product_type: mainType })
+            }}
+            className={cn(
+              "min-h-9 rounded-full px-4 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors",
+              layoutMode === mode ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {mode === "uneven" ? "Uneven" : "Even"}
+          </button>
+        ))}
+      </div>
     </div>
   )
 
@@ -1558,41 +1613,43 @@ function PortalLivePreview({ finish, wallWidth, wallHeight, objectWidth, objectH
 }
 
 const CathedralLivePreview = React.forwardRef<Cathedral3DViewRef, {
-  finish: string; W: number; H: number; H1: number; direction: "left" | "right" | "both"; shelves: ShelfConfig[]
-}>(function CathedralLivePreview({ finish, W, H, H1, direction, shelves }, ref) {
+  finish: string; W: number; H: number; H1: number; direction: "left" | "right" | "both"; shelves: ShelfConfig[]; layout: LayoutMode
+}>(function CathedralLivePreview({ finish, W, H, H1, direction, shelves, layout }, ref) {
   const data = useMemo(() => {
-    try { return calculateCathedral(W, H, H1, shelves, direction, finish) }
+    try { return calculateCathedral(W, H, H1, shelves, direction, finish, layout) }
     catch { return { rows: [], modulesPerRow: [], totalArea: 0, allSkus: [] as any[] } }
-  }, [W, H, H1, shelves, direction, finish])
+  }, [W, H, H1, shelves, direction, finish, layout])
   return (
     <Cathedral3DView
       ref={ref}
       W={W} H={H} H1={H1} direction={direction}
       rows={data.rows}
       modulesPerRow={data.modulesPerRow}
+      layout={layout}
       finish={finish} hideTooltip fillContainer
     />
   )
 })
 
-function USurroundLivePreview({ finish, w1, w, w2, shelves }: {
-  finish: string; w1: number; w: number; w2: number; shelves: ShelfConfig[]
+function USurroundLivePreview({ finish, w1, w, w2, shelves, layout }: {
+  finish: string; w1: number; w: number; w2: number; shelves: ShelfConfig[]; layout: LayoutMode
 }) {
   const data = useMemo(() => {
     try {
-      const res = calculateUSurround({ w1, w, w2, shelvesLeft: shelves, shelvesFront: shelves, shelvesRight: shelves, finish })
+      const res = calculateUSurround({ w1, w, w2, shelvesLeft: shelves, shelvesFront: shelves, shelvesRight: shelves, finish, layout })
       return {
         modulesLeft: res.leftResult.shelves.map((s: any) => s.modules),
         modulesFront: res.frontResult.shelves.map((s: any) => s.modules),
         modulesRight: res.rightResult.shelves.map((s: any) => s.modules),
       }
     } catch { return { modulesLeft: undefined, modulesFront: undefined, modulesRight: undefined } }
-  }, [w1, w, w2, shelves, finish])
+  }, [w1, w, w2, shelves, finish, layout])
   return (
     <USurround3DView
       w1={w1} w={w} w2={w2}
       shelvesLeft={shelves} shelvesFront={shelves} shelvesRight={shelves}
       modulesLeft={data.modulesLeft} modulesFront={data.modulesFront} modulesRight={data.modulesRight}
+      layout={layout}
       finish={finish} hideTooltip fillContainer
     />
   )
