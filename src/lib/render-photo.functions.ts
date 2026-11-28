@@ -6,6 +6,7 @@ interface RenderInput {
   typeLabel: string;
   dimensions: string;
   finishId?: string;
+  moduleCounts?: number[];
 }
 
 export const renderPhotoreal = createServerFn({ method: "POST" })
@@ -22,6 +23,9 @@ export const renderPhotoreal = createServerFn({ method: "POST" })
       typeLabel: String(input.typeLabel || "").slice(0, 120),
       dimensions: String(input.dimensions || "").slice(0, 120),
       finishId: String(input.finishId || "").slice(0, 60),
+      moduleCounts: Array.isArray(input.moduleCounts)
+        ? input.moduleCounts.slice(0, 12).map((count) => Math.trunc(Number(count))).filter((count) => count > 0 && count <= 12)
+        : [],
     };
   })
   .handler(async ({ data }) => {

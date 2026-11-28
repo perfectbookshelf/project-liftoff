@@ -1102,6 +1102,12 @@ export function BookshelfConfigurator() {
         mainType === "cathedral"
           ? `${toFraction(cathW)} × ${toFraction(cathH)}–${toFraction(cathH1)}`
           : `${toFraction(width)} × ${toFraction(totalHeight)}`
+      let moduleRows: Array<Array<unknown>> = []
+      try {
+        moduleRows = mainType === "cathedral"
+          ? calculateCathedral(cathW, cathH, cathH1, shelves, cathDir, selectedFinish).modulesPerRow
+          : (result?.shelves.map((s) => s.modules) ?? [])
+      } catch { /* The photo still works without the bay list. */ }
       const res = await callRenderPhoto({
         data: {
           imageDataUrl: snapshot,
@@ -1109,6 +1115,7 @@ export function BookshelfConfigurator() {
           finishId: selectedFinish,
           typeLabel: activeType.label,
           dimensions: dims,
+          moduleCounts: moduleRows.map((row) => row.length),
         },
       })
       if (revision !== photoRevision.current || requestKey !== latestPhotoConfig.current) return

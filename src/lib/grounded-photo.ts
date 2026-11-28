@@ -47,10 +47,16 @@ export function prepareGroundedPhoto(subject: THREE.Object3D, environment: THREE
   return { scene, camera, model, floor, light }
 }
 
+/**
+ * Mid-grey backdrop for the reference: against the page's near-white background,
+ * white panels and the empty bays between modules were indistinguishable.
+ */
+export const PHOTO_REFERENCE_BACKDROP = "#8f9499"
+
 export function captureGroundedPhoto(gl: THREE.WebGLRenderer, source: THREE.Scene, subject: THREE.Object3D): string {
-  const floorColor = getComputedStyle(document.documentElement).getPropertyValue("--background").trim()
-  const photo = prepareGroundedPhoto(subject, source.environment, floorColor)
-  const width = 1024, height = 768
+  const photo = prepareGroundedPhoto(subject, source.environment, PHOTO_REFERENCE_BACKDROP)
+  // Large enough for the 3/4-inch baguettes to stay several pixels wide.
+  const width = 1536, height = 1152
   const target = new THREE.WebGLRenderTarget(width, height)
   const previousTarget = gl.getRenderTarget()
   try {

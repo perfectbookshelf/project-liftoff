@@ -40,3 +40,23 @@ describe("photo reference", () => {
     expect(prompt).not.toContain("there are NO white baguettes")
   })
 })
+describe("photo request details", () => {
+  const base = { imageDataUrl: "data:image/png;base64,aGk=", finishId: "Maple/Black", finishLabel: "Maple / Black", typeLabel: "Bookshelf", dimensions: "70 × 30" }
+  it("requires raised baguettes in the accent finish on every board and module side", () => {
+    const prompt = String(photoRenderForm(base).get("prompt"))
+    expect(prompt).toContain("BAGUETTES")
+    expect(prompt).toContain("moulding strip, about 3/4 inch wide, in Black")
+    expect(prompt).toContain("NOT flat edge banding")
+  })
+  it("lists the open spaces between modules row by row, bottom first", () => {
+    const prompt = String(photoRenderForm({ ...base, moduleCounts: [3, 2] }).get("prompt"))
+    expect(prompt).toContain("NO back panel")
+    expect(prompt).toContain("Row 1 (bottom), left to right: MODULE | OPEN SPACE | MODULE | OPEN SPACE | MODULE — 3 modules, 2 open spaces.")
+    expect(prompt).toContain("Row 2 (top), left to right: MODULE | OPEN SPACE | MODULE — 2 modules, 1 open space.")
+  })
+  it("still states the open-space rule when no bay list is sent", () => {
+    const prompt = String(photoRenderForm(base).get("prompt"))
+    expect(prompt).toContain("OPEN SPACES BETWEEN MODULES")
+    expect(prompt).not.toContain("Exact bay sequence")
+  })
+})
