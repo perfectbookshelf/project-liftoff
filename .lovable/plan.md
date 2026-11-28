@@ -7,7 +7,7 @@ A new choice in the Shelves step, right under the shelf count:
 - **Even** (today's look): every row has its first and last module flush with the edges.
 - **Uneven**: rows alternate. The bottom row is flush, the next row has its end modules pulled in 3″ on each side, the next is flush again, and so on to the top.
 
-All horizontal boards keep their full length, so on the pulled-in rows the board overhangs the end module by 3″. The choice is available on every type: Bookshelf, Corner, U-Surround and Cathedral.
+The step-in always happens on both sides of the row, left and right, exactly as in the reference photo: the first module starts 3″ in from the left edge and the last module ends 3″ before the right edge. All horizontal boards keep their full length, so on those rows the board overhangs by 3″ at both ends. The choice is available on every type: Bookshelf, Corner, U-Surround and Cathedral.
 
 ```text
 Even                         Uneven
@@ -19,7 +19,7 @@ Even                         Uneven
 ## Rules
 
 1. Even stays the default, so saved designs and existing links look exactly as before.
-2. Rows are counted from the bottom: rows 1, 3, 5… are flush; rows 2, 4, 6… are pulled in 3″ on both ends.
+2. Rows are counted from the bottom: rows 1, 3, 5… are flush; rows 2, 4, 6… are pulled in 3″ on the left and 3″ on the right, never on one side only.
 3. Boards never change length; overall width, height and price are unchanged (price is based on overall size).
 4. On pulled-in rows the modules are re-spaced inside the narrower span. If the open spaces would get too tight, that row uses one module fewer rather than squeezing them.
 5. Corner and U-Surround: the 3″ step applies only to the free ends of each wall. Where two walls meet, rows stay joined so the corner is not broken.
