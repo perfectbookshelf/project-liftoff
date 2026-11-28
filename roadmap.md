@@ -15,3 +15,9 @@
 - [x] Skip the deposit option
 - [x] Add real customer reviews and installation photos to the final preview
 - [x] Verify the complete phone flow and publish-ready build
+
+# Choices close to 3D (2026-11-28)
+- [x] Remove Type description and move testimonial below choices
+- [x] Compact the shared shell and place controls before support/navigation
+- [x] Move wood swatches before photo controls
+- [x] Verify phone, tablet and desktop layouts, wizard tests and checkout flow

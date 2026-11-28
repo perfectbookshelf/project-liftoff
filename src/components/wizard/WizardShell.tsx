@@ -12,9 +12,9 @@ export interface WizardStep {
   selectionName?: string
   /** Optional price delta shown in the top-right header. */
   priceDelta?: string
-  /** Optional one-paragraph description below the selection name. */
+  /** Optional supporting description below the controls. */
   description?: React.ReactNode
-  /** Optional callout shown above the description (e.g. price estimate). */
+  /** Optional callout below the controls (e.g. price estimate). */
   notice?: React.ReactNode
   /** Step body — the actual swatches/sliders/etc. */
   content: React.ReactNode
@@ -40,7 +40,7 @@ interface WizardShellProps {
 /**
  * Banyan-style step-by-step configurator shell.
  * Desktop: large preview left, step panel right.
- * Mobile: preview pinned top (~45vh via configurator-preview class), step content scrolls below.
+ * Mobile: preview and controls flow together in the page, without sticky scrolling.
  */
 export function WizardShell({
   preview,
@@ -92,13 +92,13 @@ export function WizardShell({
 
         {/* Step panel */}
         <div className="lg:w-[42%] xl:w-[38%] flex-shrink-0 configurator-config relative flex flex-col">
-          {/* Pinned price/selection bar — stays at top of panel while step body scrolls */}
-          <div className="flex-shrink-0 px-6 md:px-10 lg:px-12 pt-3 lg:pt-10 bg-background z-10">
-            <div className="flex items-baseline justify-between gap-4 border-b border-border pb-2.5 lg:pb-4 min-h-[2rem] lg:min-h-[2.5rem]">
+          {/* Compact selection and progress summary */}
+          <div className="flex-shrink-0 px-4 sm:px-6 md:px-10 lg:px-12 pt-2 lg:pt-6 bg-background">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] sm:flex items-baseline justify-between gap-3 border-b border-border pb-2 min-h-[2rem]">
               <span className="text-xs tracking-[0.2em] font-semibold uppercase text-foreground min-w-0 break-words">
                 {step.selectionName ?? "—"}
               </span>
-              <span className="text-xs tracking-wider font-medium text-foreground whitespace-nowrap">
+              <span className="text-xs tracking-wider font-medium text-foreground whitespace-nowrap shrink-0">
                 {step.priceDelta ?? ""}
               </span>
             </div>
@@ -108,20 +108,31 @@ export function WizardShell({
               onSelect={(i) => i < safeIndex && onIndexChange(i)}
             />
           </div>
-          <div className="flex-1 px-6 md:px-10 lg:px-12 pt-3 lg:pt-8 pb-32 configurator-config-inner">
+          <div className="flex-1 px-4 sm:px-6 md:px-10 lg:px-12 pt-1 lg:pt-3 pb-20 configurator-config-inner">
+            {!step.hideNav && (
+              <div className="mb-3 lg:mb-4 min-w-0">
+                <div className="font-display text-sm lg:text-base uppercase text-foreground leading-tight break-words">
+                  {step.label}
+                  <span className="ml-2 text-[10px] font-sans text-muted-foreground">
+                    Step {safeIndex + 1}/{total}
+                  </span>
+                </div>
+              </div>
+            )}
 
-            {step.notice && <div className="mt-1 lg:mt-2">{step.notice}</div>}
+            {/* Choices come first, immediately after the compact heading. */}
+            <div>{step.content}</div>
 
-            {/* Description */}
             {step.description && (
-              <p className="text-sm leading-relaxed text-muted-foreground mt-2 lg:mt-5 max-w-prose">
+              <p className="text-sm leading-relaxed text-muted-foreground mt-4 max-w-prose">
                 {step.description}
               </p>
             )}
+            {step.notice && <div className="mt-4">{step.notice}</div>}
 
-            {/* Step header w/ back+next */}
+            {/* Navigation follows the controls and supporting information. */}
             {!step.hideNav && (
-              <div className="grid grid-cols-2 items-center mt-5 lg:mt-12 mb-5 lg:mb-8 gap-x-3 gap-y-4">
+              <div className="grid grid-cols-2 items-center mt-5 gap-3">
                 <Button variant="outline"
                   onClick={goPrev}
                   disabled={safeIndex === 0}
@@ -133,16 +144,6 @@ export function WizardShell({
                   <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
                   Back
                 </Button>
-                <div className="col-span-2 row-start-1 text-center min-w-0">
-                  <div className="font-display text-sm lg:text-base tracking-[0.15em] uppercase text-foreground leading-tight break-words">
-                    {step.label}
-                  </div>
-                  <div className="text-[10px] tracking-[0.25em] text-muted-foreground mt-1 uppercase">
-                    Step {safeIndex + 1}
-                    <span className="text-foreground/40">/</span>
-                    {total}
-                  </div>
-                </div>
                 <Button
                   onClick={goNext}
                   disabled={safeIndex === total - 1 || (step.nextDisabled && !step.onNextBlocked)}
@@ -162,8 +163,6 @@ export function WizardShell({
               </div>
             )}
 
-            {/* Step body */}
-            <div className="mt-2">{step.content}</div>
           </div>
 
           {/* Bottom-left RESET (desktop only) */}
@@ -183,7 +182,7 @@ export function WizardShell({
 }
 
 /**
- * Named step tracker under the pinned header. Done steps are marked and can
+ * Named step tracker under the selection summary. Done steps are marked and can
  * be revisited; future steps are shown but not clickable.
  */
 export function WizardProgress({
@@ -196,7 +195,7 @@ export function WizardProgress({
   onSelect: (index: number) => void
 }) {
   return (
-    <nav aria-label="Progress" className="pt-2.5 lg:pt-4 pb-2">
+    <nav aria-label="Progress" className="pt-2 pb-2">
       <ol className="flex items-start gap-1.5">
         {labels.map((label, i) => {
           const done = i < current
