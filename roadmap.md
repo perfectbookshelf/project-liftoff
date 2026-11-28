@@ -22,3 +22,8 @@
 - [x] Move wood swatches before photo controls
 - [x] Verify phone, tablet and desktop layouts, wizard tests and checkout flow
 - [x] Move Back/Next immediately above progress and remove the duplicate step heading
+
+# Checkout discount codes (2026-11-28)
+- [x] Enable Shopify checkout-entered discount codes on both designer checkout paths
+- [x] Verify BLACK20 on a $1,372 quote and remove unpaid test quotes
+- [ ] Repair the customer's existing checkout — waiting for her checkout link

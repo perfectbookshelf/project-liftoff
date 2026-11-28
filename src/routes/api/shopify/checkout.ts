@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { enableCheckoutDiscountCodes } from "@/lib/shopify-draft-discounts.server"
 
 function toFraction(decimal: number): string {
   const whole = Math.floor(decimal)
@@ -163,6 +164,8 @@ export const Route = createFileRoute("/api/shopify/checkout")({
 
           const invoiceUrl = shopifyData.draft_order?.invoice_url
           if (!invoiceUrl) throw new Error("No invoice_url returned from Shopify")
+          if (!shopifyData.draft_order?.id) throw new Error("Missing checkout order")
+          await enableCheckoutDiscountCodes(SHOPIFY_STORE, SHOPIFY_ACCESS_TOKEN, shopifyData.draft_order.id)
 
           return Response.json({
             success: true,

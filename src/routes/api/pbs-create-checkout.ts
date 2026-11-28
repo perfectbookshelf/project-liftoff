@@ -3,6 +3,7 @@ import { buildOrderProperties } from "@/lib/order-properties"
 import { createFileRoute } from "@tanstack/react-router"
 import { uploadDataUrlToShopifyFiles } from "@/lib/shopify-files.server"
 import { createQuoteProduct, deleteProduct, tagQuoteWithDraft } from "@/lib/shopify-quote-product.server"
+import { enableCheckoutDiscountCodes } from "@/lib/shopify-draft-discounts.server"
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -190,6 +191,8 @@ export const Route = createFileRoute("/api/pbs-create-checkout")({
           if (quote && createJson.draft_order?.id) await tagQuoteWithDraft(shopName, SHOPIFY_ACCESS_TOKEN, quote.productId, createJson.draft_order.id)
           const checkoutUrl = createJson.draft_order?.invoice_url
           if (checkoutUrl) {
+            if (!createJson.draft_order?.id) throw new Error("Missing checkout order")
+            await enableCheckoutDiscountCodes(shopName, SHOPIFY_ACCESS_TOKEN, createJson.draft_order.id)
             // Server-side source of truth for follow-up suppression: even if
             // the browser's earlier beacon was blocked, this lead checked out.
             if (cleanEmail) {
