@@ -1,5 +1,5 @@
 # Architecture rules
-- Wizard controls precede supporting descriptions, notices and navigation in the shared shell; type testimonials follow choices so mobile shoppers can see selections close to the 3D without sticky scrolling.
+- Wizard Back/Next navigation sits immediately above the progress tracker, with no duplicate step heading; choices precede supporting descriptions and notices, and type testimonials follow choices to keep selections close to the 3D without sticky scrolling.
 - Photo references use an isolated, grounded render of the existing furniture geometry; keep the interactive preview and checkout screenshots unchanged.
 - Photoreal generation stays in a server function and uses the image provider's editing contract; credentials never enter browser bundles.
 - Associate each photo request with a configuration revision and ignore obsolete results; wood changes never initiate paid generation without a click.

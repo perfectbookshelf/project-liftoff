@@ -2,7 +2,7 @@
  * E2E-ish render test:
  * For each "legacy" type (Portal, Cathedral, U-Surround), select it on Step 1,
  * then walk through every subsequent step. The unified WizardShell must remain
- * mounted on every step (we assert by finding the Step counter "Step N/5").
+ * mounted on every step (we assert the active progress position).
  *
  * Setup also replaces the legacy *Configurator components with throw-on-render
  * stubs, so any accidental delegation would surface as a render error.
@@ -34,17 +34,11 @@ function confirmSubVariantIfNeeded() {
 }
 
 function expectUnifiedWizard(stepNum: number) {
-  // WizardShell renders "Step N / total" but split across nested spans.
-  // Match by walking text content of any element that has "Step" + the number.
-  const candidates = Array.from(document.querySelectorAll("div, span")).filter((el) => {
-    const t = (el.textContent ?? "").replace(/\s+/g, " ").trim()
-    return /^Step\s*\d+\s*\/\s*\d+$/.test(t)
-  })
-  expect(candidates.length, `expected Step counter on step ${stepNum}`).toBeGreaterThan(0)
-  const matched = candidates.some((el) =>
-    new RegExp(`Step\\s*${stepNum}\\s*/`).test((el.textContent ?? "").replace(/\s+/g, " ")),
-  )
-  expect(matched, `expected to be on step ${stepNum}`).toBe(true)
+  const progress = screen.getByRole("navigation", { name: "Progress" })
+  const items = within(progress).getAllByRole("listitem")
+  const active = items[stepNum - 1]
+  if (!active) throw new Error(`Missing progress step ${stepNum}`)
+  expect(active).toHaveAttribute("aria-current", "step")
 }
 
 describe("BookshelfConfigurator — legacy types stay in unified wizard", () => {
@@ -57,13 +51,14 @@ describe("BookshelfConfigurator — legacy types stay in unified wizard", () => 
     confirmSubVariantIfNeeded()
       expectUnifiedWizard(1)
 
-      // Walk steps 2..4 (Dimensions, Shelves, Finish) — each shows the Step counter.
+      // Walk steps 2..4 and verify the active progress position.
       for (let n = 2; n <= 4; n++) {
         const nav = screen
           .getAllByRole("button")
           .find((b) => /^next$|^review$|^see quote$/i.test(b.textContent?.trim() ?? ""))
         expect(nav, `Next/Review button on step ${n - 1}`).toBeTruthy()
-        fireEvent.click(nav!)
+        if (!nav) throw new Error("Missing next button")
+        fireEvent.click(nav)
         expectUnifiedWizard(n)
       }
 
@@ -72,7 +67,8 @@ describe("BookshelfConfigurator — legacy types stay in unified wizard", () => 
         .getAllByRole("button")
         .find((b) => /^review$/i.test(b.textContent?.trim() ?? ""))
       expect(toReview, "Review button on Finish step").toBeTruthy()
-      fireEvent.click(toReview!)
+      if (!toReview) throw new Error("Missing review button")
+      fireEvent.click(toReview)
       expect(screen.getByRole("button", { name: /checkout|processing/i })).toBeInTheDocument()
       expect(screen.getByText(/^Total$/i)).toBeInTheDocument()
     })

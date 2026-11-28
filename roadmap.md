@@ -21,3 +21,4 @@
 - [x] Compact the shared shell and place controls before support/navigation
 - [x] Move wood swatches before photo controls
 - [x] Verify phone, tablet and desktop layouts, wizard tests and checkout flow
+- [x] Move Back/Next immediately above progress and remove the duplicate step heading

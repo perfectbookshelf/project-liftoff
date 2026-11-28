@@ -102,37 +102,9 @@ export function WizardShell({
                 {step.priceDelta ?? ""}
               </span>
             </div>
-            <WizardProgress
-              labels={steps.map((s) => s.progressLabel ?? s.label)}
-              current={safeIndex}
-              onSelect={(i) => i < safeIndex && onIndexChange(i)}
-            />
-          </div>
-          <div className="flex-1 px-4 sm:px-6 md:px-10 lg:px-12 pt-1 lg:pt-3 pb-20 configurator-config-inner">
+            {/* Navigation sits immediately above the progress tracker. */}
             {!step.hideNav && (
-              <div className="mb-3 lg:mb-4 min-w-0">
-                <div className="font-display text-sm lg:text-base uppercase text-foreground leading-tight break-words">
-                  {step.label}
-                  <span className="ml-2 text-[10px] font-sans text-muted-foreground">
-                    Step {safeIndex + 1}/{total}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Choices come first, immediately after the compact heading. */}
-            <div>{step.content}</div>
-
-            {step.description && (
-              <p className="text-sm leading-relaxed text-muted-foreground mt-4 max-w-prose">
-                {step.description}
-              </p>
-            )}
-            {step.notice && <div className="mt-4">{step.notice}</div>}
-
-            {/* Navigation follows the controls and supporting information. */}
-            {!step.hideNav && (
-              <div className="grid grid-cols-2 items-center mt-5 gap-3">
+              <div className="grid grid-cols-2 items-center pt-2 pb-2 gap-3">
                 <Button variant="outline"
                   onClick={goPrev}
                   disabled={safeIndex === 0}
@@ -162,6 +134,24 @@ export function WizardShell({
                 </Button>
               </div>
             )}
+            <WizardProgress
+              labels={steps.map((s) => s.progressLabel ?? s.label)}
+              current={safeIndex}
+              onSelect={(i) => i < safeIndex && onIndexChange(i)}
+            />
+          </div>
+          <div className="flex-1 px-4 sm:px-6 md:px-10 lg:px-12 pt-1 lg:pt-3 pb-20 configurator-config-inner">
+            {/* Choices follow the progress tracker without a duplicate step heading. */}
+            <div>{step.content}</div>
+
+            {step.description && (
+              <p className="text-sm leading-relaxed text-muted-foreground mt-4 max-w-prose">
+                {step.description}
+              </p>
+            )}
+            {step.notice && <div className="mt-4">{step.notice}</div>}
+
+
 
           </div>
 
