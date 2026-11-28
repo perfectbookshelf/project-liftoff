@@ -16,12 +16,20 @@ Even                         Uneven
 |[##]   [###]   [##]|        |[##]   [###]   [##]|   flush
 ```
 
+## Worked example
+
+With 50″ boards:
+
+- Shelf 1 distributes its modules across the full 50″, using the normal distribution rule.
+- Shelf 2 distributes its modules across 44″ (3″ removed on the left, 3″ on the right), using the same distribution rule on that narrower span.
+- Shelf 3 uses 50″ again, shelf 4 uses 44″, and so on, skipping one shelf at a time.
+
 ## Rules
 
 1. Even stays the default, so saved designs and existing links look exactly as before.
 2. Rows are counted from the bottom: rows 1, 3, 5… are flush; rows 2, 4, 6… are pulled in 3″ on the left and 3″ on the right, never on one side only.
 3. Boards never change length; overall width, height and price are unchanged (price is based on overall size).
-4. On pulled-in rows the modules are re-spaced inside the narrower span. If the open spaces would get too tight, that row uses one module fewer rather than squeezing them.
+4. On pulled-in rows the modules are chosen and spaced by the same distribution rule as today, applied to the row width minus 6″ instead of the full width.
 5. Corner and U-Surround: the 3″ step applies only to the free ends of each wall. Where two walls meet, rows stay joined so the corner is not broken.
 6. Cathedral: the 3″ is measured from each row's own ends, including the end that follows the slope.
 7. Very narrow shelves where a row could not keep two modules after stepping in keep that row flush.
