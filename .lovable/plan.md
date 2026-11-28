@@ -10,10 +10,20 @@ A new choice in the Shelves step, right under the shelf count:
 The step-in always happens on both sides of the row, left and right, exactly as in the reference photo: the first module starts 3″ in from the left edge and the last module ends 3″ before the right edge. All horizontal boards keep their full length, so on those rows the board overhangs by 3″ at both ends. The choice is available on every type: Bookshelf, Corner, U-Surround and Cathedral.
 
 ```text
-Even                         Uneven
-|[##]   [###]   [##]|        |[##]   [###]   [##]|   flush
-|[###]   [##]  [###]|        |  [###]  [##] [###] |   3" in
-|[##]   [###]   [##]|        |[##]   [###]   [##]|   flush
+Even (all rows use the full 50")
+
+|[####]    [######]    [####]|
+|[######]    [####]  [######]|
+|[####]    [######]    [####]|
+
+Uneven (rows alternate 50" / 44")
+
+|[####]    [######]    [####]|   full 50"
+|   [####]  [####]  [####]   |   44": 3" in on the LEFT and 3" in on the RIGHT
+|[####]    [######]    [####]|   full 50"
+|   [####]  [####]  [####]   |   44": 3" in on the LEFT and 3" in on the RIGHT
+
+ ^ boards (the | edges) stay 50" on every row
 ```
 
 ## Worked example
