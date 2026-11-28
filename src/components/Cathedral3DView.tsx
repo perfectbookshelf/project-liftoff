@@ -31,15 +31,38 @@ function WoodMaterial({ finish, isFrame = false, size, seed = 0 }: { finish: str
   return <meshStandardMaterial key={finish} map={tex} roughness={isFrame ? 0.6 : 0.7} metalness={0.0} side={THREE.DoubleSide} envMapIntensity={0.3} />
 }
 
-function Board({ position, width, depth, finish, zOffset = 0 }: {
-  position: [number, number, number]; width: number; depth: number; finish: string; zOffset?: number
+function Board({ position, width, depth, finish, zOffset = 0, frameFinish }: {
+  position: [number, number, number]; width: number; depth: number; finish: string; zOffset?: number; frameFinish?: string
 }) {
   const thickness = 0.75
-  const geometry = useMemo(() => new THREE.BoxGeometry(width, thickness, depth), [width, depth])
+  const strip = 0.5
+  const stripHeight = 0.75
+  // Same raised front-and-ends baguette as the straight bookshelf, for two-tone finishes.
+  const hasBaguetes = !!frameFinish && frameFinish !== finish
+  const boardWidth = hasBaguetes ? width - strip * 2 : width
+  const boardDepth = hasBaguetes ? depth - strip : depth
+  const boardZ = hasBaguetes ? -strip / 2 : 0
+  const geometry = useMemo(() => new THREE.BoxGeometry(boardWidth, thickness, boardDepth), [boardWidth, boardDepth])
   return (
-    <mesh position={[position[0], position[1] + thickness / 2, position[2] + zOffset]} castShadow receiveShadow geometry={geometry}>
-      <WoodMaterial finish={finish} />
-    </mesh>
+    <group>
+      <mesh position={[position[0], position[1] + thickness / 2, position[2] + zOffset + boardZ]} castShadow receiveShadow geometry={geometry}>
+        <WoodMaterial finish={finish} />
+      </mesh>
+      {hasBaguetes && frameFinish && (
+        <>
+          <mesh position={[position[0], position[1] + thickness, position[2] + zOffset + depth / 2 - strip / 2]} castShadow receiveShadow>
+            <boxGeometry args={[width, stripHeight, strip]} />
+            <WoodMaterial finish={frameFinish} isFrame />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[position[0] + side * (width / 2 - strip / 2), position[1] + thickness, position[2] + zOffset + boardZ]} castShadow receiveShadow>
+              <boxGeometry args={[strip, stripHeight, boardDepth]} />
+              <WoodMaterial finish={frameFinish} isFrame />
+            </mesh>
+          ))}
+        </>
+      )}
+    </group>
   )
 }
 
@@ -115,6 +138,7 @@ function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frame
           depth={shelf.depth}
           finish={internalFinish}
           zOffset={zOffset}
+          frameFinish={frameFinish}
         />
       )
 
@@ -127,6 +151,7 @@ function CathedralShelf3D({ rows, modulesPerRow, maxWidth, internalFinish, frame
           depth={shelf.depth}
           finish={internalFinish}
           zOffset={zOffset}
+          frameFinish={frameFinish}
         />
       )
 
