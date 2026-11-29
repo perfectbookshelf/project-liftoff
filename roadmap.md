@@ -41,3 +41,13 @@
 - [x] Verify geometry tests and before/after screenshots across all four types — 41 tests passed, mobile render checked too
 - [x] Generate one real single-wood photo from the corrected reference — White Oak, two rows, Uneven, photo displayed successfully
 - [x] Keep changes unpublished
+
+# Custom shelves in the store cart (2026-11-29)
+- [x] Prove the cart accepts a custom shelf through a link that lands on checkout, with details and discount code
+- [x] Checkout adds the shelf to the store cart and goes straight to checkout; one-item quote stays as fallback
+- [x] Hide custom shelves from the catalog (theme) and give them a plain product page
+- [x] Theme cart drawer: remove old "Continue to Checkout", add "Design another shelf"
+- [x] Cleanup deletes never-ordered cart shelves after 30 days (test)
+- [x] End-to-end test: two shelves + one store product, BLACK20 both ways; remove test items
+- [x] Apply theme changes to the live theme and publish the designer together
+- [x] Second Checkout click adds another shelf (user confirmed "Both shelves")

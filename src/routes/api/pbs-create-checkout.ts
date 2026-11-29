@@ -3,6 +3,7 @@ import { buildOrderProperties } from "@/lib/order-properties"
 import { createFileRoute } from "@tanstack/react-router"
 import { uploadDataUrlToShopifyFiles } from "@/lib/shopify-files.server"
 import { createQuoteProduct, deleteProduct, tagQuoteWithDraft } from "@/lib/shopify-quote-product.server"
+import { buildCartCheckoutUrl } from "@/lib/cart-link"
 import { enableCheckoutDiscountCodes } from "@/lib/shopify-draft-discounts.server"
 
 const corsHeaders = {
@@ -132,6 +133,38 @@ export const Route = createFileRoute("/api/pbs-create-checkout")({
             ? null
             : await createQuoteProduct(shopName, SHOPIFY_ACCESS_TOKEN, { title: orderTitle, price: amount.toFixed(2), imageUrl: previewUrl })
 
+          // Server-side source of truth for follow-up suppression: even if
+          // the browser's earlier beacon was blocked, this lead checked out.
+          const markLeadCheckedOut = async () => {
+            if (!cleanEmail) return
+            try {
+              const { supabaseAdmin } = await import("@/integrations/supabase/client.server")
+              const { error } = await supabaseAdmin
+                .from("quote_leads")
+                .update({ step_reached: "checkout-created", updated_at: new Date().toISOString() })
+                .eq("email", cleanEmail)
+              if (error) console.warn("Could not mark quote lead as checked out:", error)
+            } catch (error) {
+              console.warn("Could not mark quote lead as checked out:", error)
+            }
+          }
+
+          // Preferred path: add the shelf to the normal store cart and land on checkout,
+          // so several shelves and other products are paid together. The draft order
+          // below remains the fallback when the product could not be listed.
+          if (quote?.storeOrigin) {
+            const cartUrl = buildCartCheckoutUrl({
+              storeOrigin: quote.storeOrigin,
+              variantId: quote.variantId,
+              properties,
+              discountCode: appliedDiscount ? cleanCode : null,
+            })
+            if (cartUrl) {
+              await markLeadCheckedOut()
+              return Response.json({ checkoutUrl: cartUrl, mode: "cart" }, { headers: corsHeaders })
+            }
+          }
+
           const buildPayload = (withEmail: boolean) => ({
             draft_order: {
               line_items: [
@@ -193,21 +226,8 @@ export const Route = createFileRoute("/api/pbs-create-checkout")({
           if (checkoutUrl) {
             if (!createJson.draft_order?.id) throw new Error("Missing checkout order")
             await enableCheckoutDiscountCodes(shopName, SHOPIFY_ACCESS_TOKEN, createJson.draft_order.id)
-            // Server-side source of truth for follow-up suppression: even if
-            // the browser's earlier beacon was blocked, this lead checked out.
-            if (cleanEmail) {
-              try {
-                const { supabaseAdmin } = await import("@/integrations/supabase/client.server")
-                const { error } = await supabaseAdmin
-                  .from("quote_leads")
-                  .update({ step_reached: "checkout-created", updated_at: new Date().toISOString() })
-                  .eq("email", cleanEmail)
-                if (error) console.warn("Could not mark quote lead as checked out:", error)
-              } catch (error) {
-                console.warn("Could not mark quote lead as checked out:", error)
-              }
-            }
-            return Response.json({ checkoutUrl }, { headers: corsHeaders })
+            await markLeadCheckedOut()
+            return Response.json({ checkoutUrl, mode: "draft" }, { headers: corsHeaders })
           }
 
           return Response.json({ error: "No invoice URL" }, { status: 500, headers: corsHeaders })

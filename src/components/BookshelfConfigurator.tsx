@@ -26,6 +26,7 @@ import type { Cathedral3DViewRef } from "./Cathedral3DView"
 import { createShopifyCheckout } from "@/lib/shopify-checkout"
 import { captureSvgAsPng } from "@/lib/svg-to-png"
 import { redirectToCheckout } from "@/lib/redirect-to-checkout"
+import { isCartCheckoutUrl } from "@/lib/cart-link"
 import { loadQuoteEmail, saveQuoteEmail } from "@/lib/quote-email"
 import { captureQuoteLead } from "@/lib/capture-lead"
 import { CouponField, type AppliedDiscount } from "./CouponField"
@@ -627,8 +628,11 @@ export function BookshelfConfigurator() {
         try { localStorage.setItem(key, value) } catch { /* ignore */ }
         if (window.self !== window.top) window.parent.postMessage({ type: "pbs-storage-set", key, value }, "*")
       }
-      _pbsSet("pbs_checkout_url", checkoutUrl)
-      if (imageDataUrl) _pbsSet("pbs_cart_image", imageDataUrl)
+      // Only a saved quote link is remembered; a cart link would add the shelf again when reopened.
+      if (!isCartCheckoutUrl(checkoutUrl)) {
+        _pbsSet("pbs_checkout_url", checkoutUrl)
+        if (imageDataUrl) _pbsSet("pbs_cart_image", imageDataUrl)
+      }
 
       // GA4 / GTM / Meta / host page / funnel_events — see src/lib/track.ts.
       track("add_to_cart", checkoutParams)
