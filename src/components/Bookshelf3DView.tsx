@@ -267,8 +267,9 @@ export function Bookshelf3D({
   freeEnds = BOTH_ENDS_FREE,
 }: Bookshelf3DViewProps & { frameFinish?: string; backFinish?: string }) {
   const maxDepth = Math.max(...shelves.map((s) => s.depth))
-  // Every finish carries the front baguette, single-wood ones included.
-  const showBaguetes = !!frameFinish
+  // Preserve the original contrasting board edge only for two-tone finishes.
+  // Vertical module baguettes are independent and remain in every finish.
+  const showBaguetes = frameFinish && frameFinish !== finish
 
   const renderData = useMemo(() => {
     const boardPositions: Array<{ y: number; depth: number; zOffset: number }> = []

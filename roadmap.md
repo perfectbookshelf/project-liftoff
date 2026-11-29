@@ -35,3 +35,9 @@
 - [x] Pass layout to photo request, order details and saved quote
 - [ ] Generate one real Uneven photo and run one test checkout to confirm the image and the Layout line
 - [ ] Refresh the stale step screenshot baselines (tests/__screenshots__/step-visual)
+
+# Restore horizontal boards (2026-11-28)
+- [x] Restore original plain single-wood boards and Cathedral boards, keeping vertical baguettes and Uneven unchanged
+- [x] Verify geometry tests and before/after screenshots across all four types — 41 tests passed, mobile render checked too
+- [x] Generate one real single-wood photo from the corrected reference — White Oak, two rows, Uneven, photo displayed successfully
+- [x] Keep changes unpublished

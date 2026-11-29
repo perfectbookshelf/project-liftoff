@@ -65,9 +65,9 @@ vi.mock("@/lib/wood-textures", async () => {
 })
 
 vi.mock("@/lib/finish", () => ({
-  splitFinish: (_finish: string) => ({
+  splitFinish: (finish: string) => ({
     internalFinish: "WOOD_TAG",
-    frameFinish: "ACCENT_TAG",
+    frameFinish: finish.split("/")[0] === finish.split("/")[1] ? "WOOD_TAG" : "ACCENT_TAG",
     backFinish: "BACK_TAG",
   }),
 }))
@@ -112,6 +112,34 @@ function assertRoles(counts: Map<string, number>, expectBack = true) {
 }
 
 describe("3D views — Wood/Accent role wiring", () => {
+  it.each(["Oak/Oak", "Maple/Maple", "Walnut/Walnut", "Black/Black", "White/White"])(
+    "%s keeps plain horizontal boards and both vertical baguettes",
+    async (finish) => {
+      const { Bookshelf3DView } = await vi.importActual<typeof import("@/components/Bookshelf3DView")>("@/components/Bookshelf3DView")
+      const { container } = render(<Bookshelf3DView style="bookshelf" width={48} shelves={[{ height: 14, depth: 12 }]} modules={[[{ width: 28 }]]} finish={finish} hideTooltip />)
+      const sizes = Array.from(container.querySelectorAll("boxgeometry"), g => g.getAttribute("args"))
+      // Concrete geometry, not a visual snapshot: no 48" raised front strip,
+      // but two 3/4" x 14 5/8" x 1/2" vertical strips remain.
+      expect(sizes).not.toContain("48,0.75,0.5")
+      expect(sizes.filter(s => s === "0.75,14.625,0.5")).toHaveLength(2)
+    },
+  )
+
+  it.each(["Oak/Oak", "Oak/Black"])("Cathedral %s has no horizontal ledge and retains vertical baguettes", async (finish) => {
+    const { Cathedral3DView } = await vi.importActual<typeof import("@/components/Cathedral3DView")>("@/components/Cathedral3DView")
+    const { container } = render(<Cathedral3DView W={60} H={80} H1={30} direction="center" rows={[{ yPosition: 0, availableWidth: 60, shelves: [{ height: 14, depth: 12 }] }]} modulesPerRow={[[{ width: 28 }, { width: 28 }]]} finish={finish} hideTooltip />)
+    const sizes = Array.from(container.querySelectorAll("boxgeometry"), g => g.getAttribute("args"))
+    expect(sizes).not.toContain("60,0.75,0.5")
+    expect(sizes.filter(s => s === "0.75,14.625,0.5")).toHaveLength(4)
+  })
+
+  it("two-tone bookshelf keeps its original horizontal contrasting front edge", async () => {
+    const { Bookshelf3DView } = await vi.importActual<typeof import("@/components/Bookshelf3DView")>("@/components/Bookshelf3DView")
+    const { container } = render(<Bookshelf3DView style="bookshelf" width={48} shelves={[{ height: 14, depth: 12 }]} finish="Oak/Black" hideTooltip />)
+    const sizes = Array.from(container.querySelectorAll("boxgeometry"), g => g.getAttribute("args"))
+    expect(sizes.filter(s => s === "48,0.75,0.5")).toHaveLength(2)
+  })
+
   it("Bookshelf3DView wires sides/boards to internalFinish, baguettes to frameFinish", async () => {
     const { Bookshelf3DView } = await vi.importActual<
       typeof import("@/components/Bookshelf3DView")
