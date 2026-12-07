@@ -51,3 +51,9 @@
 - [x] End-to-end test: two shelves + one store product, BLACK20 both ways; remove test items
 - [x] Apply theme changes to the live theme and publish the designer together
 - [x] Second Checkout click adds another shelf (user confirmed "Both shelves")
+
+# Duplicate shelf at checkout (2026-12-07)
+- [x] Use a single checkout redirect path instead of notifying the parent and navigating simultaneously
+- [x] Verify product-page and direct-designer checkout against the corrected preview: one cart addition, one shelf, payment screen reached; remove test products
+- [ ] Publish the fix — awaiting approval
+- [ ] Reactivate BLACK20 if requested — awaiting the new expiration date
