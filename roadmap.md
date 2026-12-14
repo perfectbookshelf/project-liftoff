@@ -55,5 +55,5 @@
 # Duplicate shelf at checkout (2026-12-07)
 - [x] Use a single checkout redirect path instead of notifying the parent and navigating simultaneously
 - [x] Verify product-page and direct-designer checkout against the corrected preview: one cart addition, one shelf, payment screen reached; remove test products
-- [ ] Publish the fix — awaiting approval
-- [ ] Reactivate BLACK20 if requested — awaiting the new expiration date
+- [ ] Publish the fix — approved; verify quote products stay out of collections, catalog and public purchase paths first
+- [x] Leave BLACK20 expired; no reactivation requested

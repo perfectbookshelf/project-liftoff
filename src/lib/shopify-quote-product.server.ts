@@ -88,6 +88,33 @@ export async function deleteProduct(shop: string, token: string, productId: stri
     { input: { id: productId } })
 }
 
+/** An ordered quote must remain in order history, but never remain a public store product. */
+async function unpublishAndArchiveOrderedQuote(shop: string, token: string, productId: string): Promise<boolean> {
+  const storefront = await getStorefront(shop, token)
+  if (!storefront) return false
+  const unpublished = await shopifyGraphQL<any>(shop, token,
+    `mutation($id: ID!, $input: [PublicationInput!]!) {
+      publishableUnpublish(id: $id, input: $input) { userErrors { field message } }
+    }`,
+    { id: productId, input: [{ publicationId: storefront.publicationId }] })
+  const unpublishErrors = unpublished?.publishableUnpublish?.userErrors
+  if (!unpublished?.publishableUnpublish || unpublishErrors?.length) {
+    console.warn("Ordered quote unpublish failed", JSON.stringify(unpublishErrors))
+    return false
+  }
+  const archived = await shopifyGraphQL<any>(shop, token,
+    `mutation($product: ProductUpdateInput!) {
+      productUpdate(product: $product) { product { id status } userErrors { field message } }
+    }`,
+    { product: { id: productId, status: "ARCHIVED" } })
+  const archiveErrors = archived?.productUpdate?.userErrors
+  if (!archived?.productUpdate?.product || archiveErrors?.length) {
+    console.warn("Ordered quote archive failed", JSON.stringify(archiveErrors))
+    return false
+  }
+  return true
+}
+
 /** Deletes quote products older than `days` that were never ordered: cart quotes by SKU, draft quotes by draft status. */
 export async function cleanupStaleQuoteProducts(shop: string, token: string, days = 30, now = new Date()) {
   const cutoff = new Date(now.getTime() - days * 86_400_000).toISOString()
@@ -115,7 +142,9 @@ export async function cleanupStaleQuoteProducts(shop: string, token: string, day
     }
     if (open) { await deleteProduct(shop, token, p.id); result.deleted++ }
     else {
-      // Ordered: keep the product for the order history, stop checking it.
+      // Ordered: retain order history, but remove the public product before stopping checks.
+      const hidden = await unpublishAndArchiveOrderedQuote(shop, token, p.id)
+      if (!hidden) { result.kept++; continue }
       await shopifyGraphQL(shop, token,
         `mutation($id: ID!, $tags: [String!]!) { tagsRemove(id: $id, tags: $tags) { userErrors { message } } }`,
         { id: p.id, tags: [QUOTE_TAG] })

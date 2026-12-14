@@ -14,7 +14,12 @@ function stubShopify(orderedSkus: string[], products: unknown[]) {
       const ordered = orderedSkus.some((sku) => variables.q === `sku:${sku}`)
       return Response.json({ data: { orders: { nodes: ordered ? [{ id: "o1" }] : [] } } })
     }
+    if (query.includes("publications(first")) {
+      return Response.json({ data: { shop: { primaryDomain: { url: "https://example.com" } }, publications: { nodes: [{ id: "gid://shopify/Publication/1", name: "Online Store" }] } } })
+    }
     mutations.push({ query, variables })
+    if (query.includes("publishableUnpublish")) return Response.json({ data: { publishableUnpublish: { userErrors: [] } } })
+    if (query.includes("productUpdate")) return Response.json({ data: { productUpdate: { product: { id: variables.product.id, status: "ARCHIVED" }, userErrors: [] } } })
     return Response.json({ data: {} })
   }))
   return mutations
@@ -27,6 +32,10 @@ describe("30-day cleanup of cart shelves", () => {
     expect(result).toEqual({ checked: 2, deleted: 1, kept: 1 })
     const deleted = mutations.filter((m) => m.query.includes("productDelete")).map((m) => m.variables.input.id)
     expect(deleted).toEqual(["gid://p/1"])
+    const unpublished = mutations.filter((m) => m.query.includes("publishableUnpublish"))
+    expect(unpublished.map((m) => m.variables.id)).toEqual(["gid://p/2"])
+    const archived = mutations.filter((m) => m.query.includes("productUpdate"))
+    expect(archived.map((m) => m.variables.product)).toEqual([{ id: "gid://p/2", status: "ARCHIVED" }])
   })
 
   it("keeps a shelf when the store cannot say whether it was ordered", async () => {
