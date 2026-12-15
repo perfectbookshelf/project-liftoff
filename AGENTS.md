@@ -18,3 +18,5 @@
 - Board trim is independent of module-side baguettes: the shared straight Board adds contrasting trim only when finishes differ, and Cathedral Board remains a full-size plain box, so horizontal corrections cannot remove vertical detail.
 
 - Compact step testimonials use stable selections from the existing verbatim review source, without timers or invented quotes; retain fuller reviews on Review.
+
+- Keep the click-only photo Preview control in the shared 3D area, reusing a valid photo on reopen; this avoids duplicated controls and extra wizard height.

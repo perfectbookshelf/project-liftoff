@@ -76,3 +76,8 @@
 - [x] Remove the selector and use Even for new/reset designs without changing saved layouts
 - [x] Test restoration, reset, all wizard steps on phone/desktop, and captured checkout payload (91 tests passed)
 - [ ] Verify the live store designer and payment page once the deployment serves the new version — publish requested twice; browser still showed the old selector despite published commit a1ff346
+
+# Discreet photo preview (2026-12-15)
+- [x] Replace the step-4 photo card with a small shared Preview control near the 3D on all steps
+- [x] Test click-only generation, cached reopening, regeneration, errors and obsolete responses — 23 targeted tests passed
+- [x] Check mobile and desktop placement and all five steps — 375px and 1280px browser checks passed; Checkout stays enabled

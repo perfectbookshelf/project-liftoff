@@ -28,8 +28,8 @@ beforeEach(() => {
   mocks.capture.mockReset().mockResolvedValue("data:image/png;base64,aGk=")
 })
 
-describe("Finish photos", () => {
-  it("generates only on click, uses grounded capture, and is absent from Review", async () => {
+describe("Photos throughout the wizard", () => {
+  it("generates only on click, uses grounded capture, and remains available in Review", async () => {
     mocks.render.mockResolvedValue({ imageDataUrl: image })
     await finish()
     expect(mocks.render).not.toHaveBeenCalled()
@@ -41,8 +41,39 @@ describe("Finish photos", () => {
     expect(screen.queryByRole("button", { name: "View generated photo" })).toBeNull()
     expect(mocks.render).toHaveBeenCalledTimes(1)
     click("Review")
-    expect(screen.queryByRole("button", { name: "Generate AI photo render of your bookshelf" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Generate AI photo render of your bookshelf" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Checkout" })).toBeInTheDocument()
+  })
+  it("reopens the current photo in other steps without generating again, and regenerates explicitly", async () => {
+    mocks.render.mockResolvedValue({ imageDataUrl: image })
+    render(<BookshelfConfigurator />)
+    await screen.findByTestId("photo-preview-ready")
+    expect(mocks.render).not.toHaveBeenCalled()
+    trigger()
+    await screen.findByAltText("Photoreal bookshelf render")
+    click("Close")
+    click("Next")
+    trigger()
+    await screen.findByAltText("Photoreal bookshelf render")
+    expect(mocks.render).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole("button", { name: /Regenerate/ }))
+    await waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(2))
+    await screen.findByAltText("Photoreal bookshelf render")
+    click("Close")
+    expect(screen.getByRole("button", { name: "Back" })).toBeEnabled()
+  })
+  it("prevents duplicate clicks while generating without blocking navigation", async () => {
+    mocks.render.mockImplementation(() => new Promise(() => {}))
+    render(<BookshelfConfigurator />)
+    await screen.findByTestId("photo-preview-ready")
+    trigger()
+    await waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1))
+    click("Close")
+    expect(screen.getByRole("button", { name: "Generate AI photo render of your bookshelf" })).toBeDisabled()
+    trigger()
+    expect(mocks.render).toHaveBeenCalledTimes(1)
+    click("Next")
+    expect(screen.getByRole("button", { name: "Back" })).toBeEnabled()
   })
   it("discards late responses after switching wood even when a new photo has finished", async () => {
     let resolveOld: ((value: { imageDataUrl: string }) => void) | undefined

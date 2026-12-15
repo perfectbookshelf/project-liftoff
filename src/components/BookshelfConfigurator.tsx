@@ -1212,56 +1212,7 @@ export function BookshelfConfigurator() {
         ))}
       </SwatchGrid>
 
-        {isPhotoRenderType(mainType) && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGeneratePhoto}
-            disabled={photoStatus === "loading" || previewUnavailable}
-            aria-describedby={previewUnavailable ? "photo-unavailable" : undefined}
-            aria-label="Generate AI photo render of your bookshelf"
-            className="h-auto whitespace-normal rounded-none w-full text-left border border-brand-walnut/40 bg-secondary/40 p-4 flex items-start gap-4 transition-colors hover:bg-secondary hover:border-brand-walnut cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-walnut text-brand-walnut-foreground pointer-events-none">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div className="flex-1 min-w-0 pointer-events-none">
-              <div className="text-[11px] tracking-[0.25em] uppercase text-muted-foreground">AI Photo Render</div>
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                <span
-                  data-testid="preview-word"
-                  className="font-display text-xl sm:text-2xl uppercase tracking-[0.12em] leading-none text-brand-walnut underline decoration-brand-walnut/50 decoration-[3px] underline-offset-4"
-                >
-                  Preview
-                </span>
-                <span className="text-sm text-foreground">it in your home</span>
-              </div>
-              <div className="text-xs mt-2 leading-relaxed text-muted-foreground">
-                Your {TYPE_OPTIONS.find((t) => t.id === mainType)?.label ?? "bookshelf"} · {finishOption?.label}
-                {" — "}
-                <span className="text-foreground">click here to see it in a real room.</span>
-              </div>
-              <div className="mt-3 inline-flex items-center gap-2 text-[11px] tracking-[0.2em] uppercase font-semibold text-foreground">
-                {photoStatus === "loading" ? (
-                  <><Loader2 className="h-3 w-3 animate-spin" /> Rendering…</>
-                ) : (
-                  <><Sparkles className="h-3 w-3" /> {photoUrl ? "Generate new photo →" : "Generate photo →"}</>
-                )}
-              </div>
-            </div>
-          </Button>
-        )}
         <ReviewSummaryLine quoteIndex={1} />
-        {isPhotoRenderType(mainType) && previewUnavailable && (
-          <p id="photo-unavailable" role="status" className="text-sm text-muted-foreground">
-            Photo preview needs 3D graphics, which are unavailable in this browser. Try another browser or device. You can still review your design and checkout here.
-          </p>
-        )}
-        {isPhotoRenderType(mainType) && photoUrl && (
-          <Button variant="ghost" className="w-full h-auto p-0" onClick={() => setPhotoOpen(true)} aria-label="View generated photo">
-            <img src={photoUrl} alt="Your generated bookshelf photo" className="w-full aspect-[4/3] object-contain" />
-          </Button>
-        )}
 
       </div>
     ),
@@ -1448,6 +1399,30 @@ export function BookshelfConfigurator() {
         </React.Suspense>
         </Safe3DPreview>
       </div>
+
+      {isPhotoRenderType(mainType) && (
+        <div className="absolute bottom-2 right-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col items-end gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => photoUrl ? setPhotoOpen(true) : void handleGeneratePhoto()}
+            disabled={photoStatus === "loading" || previewUnavailable}
+            aria-label="Generate AI photo render of your bookshelf"
+            aria-describedby={previewUnavailable ? "photo-unavailable" : undefined}
+            aria-busy={photoStatus === "loading"}
+            title={photoUrl ? "View your photo preview" : "Generate a photorealistic preview"}
+            className="min-h-11 rounded-full border border-border bg-background/90 px-3 text-xs font-medium text-muted-foreground shadow-xs hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {photoStatus === "loading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
+            <span data-testid="preview-word">{photoStatus === "loading" ? "Rendering…" : "Preview"}</span>
+          </Button>
+          {previewUnavailable && (
+            <p id="photo-unavailable" role="status" className="max-w-64 rounded-sm bg-background/95 px-2 py-1 text-xs text-muted-foreground">
+              Photo preview needs 3D graphics. Try another browser or device. You can still continue to checkout.
+            </p>
+          )}
+        </div>
+      )}
 
     </div>
   )
