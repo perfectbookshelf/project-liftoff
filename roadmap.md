@@ -89,5 +89,5 @@
 - [x] Check phone and desktop in the preview: one Back above the tracker, no Next, no bottom Back
 
 # Module depth in the preview (2026-12-15)
-- [x] Make the straight bookshelf's initial camera reveal the real side depth without changing furniture geometry, pricing or checkout
-- [x] Compare 7" and 14" shelves on phone and desktop; 12 focused 3D tests passed and the build is OK
+- [x] Restore the original frontal camera for straight bookshelves, as chosen by Fabrizio; geometry, pricing and checkout unchanged
+- [x] Verify frontal view, 14"→7" depth change and manual rotation on phone/desktop; Reset checked on desktop (not offered on phone); 12 focused 3D tests passed

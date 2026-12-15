@@ -550,15 +550,7 @@ function CameraController({
       const aimHeight = shortCanvas ? 0.12 : 0.4
       lookAt = new THREE.Vector3(centerX, totalHeight * aimHeight + targetYOffset, centerZ)
     } else {
-      // A straight-on camera hides the module sides and makes deep shelves look
-      // shallow. Keep the same fitted distance, but reveal their real depth
-      // with a restrained three-quarter view.
-      const previewYaw = Math.PI / 10
-      targetPosition = new THREE.Vector3(
-        optimalDistance * Math.sin(previewYaw),
-        totalHeight * 0.6 + targetYOffset,
-        optimalDistance * Math.cos(previewYaw),
-      )
+      targetPosition = new THREE.Vector3(0, totalHeight * 0.5 + targetYOffset, optimalDistance)
       lookAt = new THREE.Vector3(0, totalHeight / 2 + targetYOffset, 0)
     }
 
