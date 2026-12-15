@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import { render, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { renderToString } from "react-dom/server"
 import { BookshelfConfigurator } from "@/components/BookshelfConfigurator"
 
@@ -30,5 +30,32 @@ describe("saved design hydration", () => {
         shelves: savedDesign.shelves, selectedFinish: "Maple/Maple", stepIndex: 3,
       })
     })
+  })
+})
+
+describe("layout defaults and saved designs without a selector", () => {
+  it("starts a fresh design even", async () => {
+    render(<BookshelfConfigurator />)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("bookshelf-config") ?? "{}").layoutMode).toBe("even"))
+  })
+
+  it.each(["even", "uneven"])("preserves saved %s layout", async (layoutMode) => {
+    localStorage.setItem("bookshelf-config", JSON.stringify({ ...savedDesign, layoutMode }))
+    render(<BookshelfConfigurator />)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("bookshelf-config") ?? "{}").layoutMode).toBe(layoutMode))
+  })
+
+  it("restores older designs without a layout as even", async () => {
+    localStorage.setItem("bookshelf-config", JSON.stringify(savedDesign))
+    render(<BookshelfConfigurator />)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("bookshelf-config") ?? "{}").layoutMode).toBe("even"))
+  })
+
+  it("resets a saved uneven design to even", async () => {
+    localStorage.setItem("bookshelf-config", JSON.stringify({ ...savedDesign, layoutMode: "uneven" }))
+    render(<BookshelfConfigurator />)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("bookshelf-config") ?? "{}").layoutMode).toBe("uneven"))
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }))
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("bookshelf-config") ?? "{}").layoutMode).toBe("even"))
   })
 })

@@ -70,3 +70,9 @@
 - [x] Cathedral drawing labels no longer cut off; Corner view clear of the layout switch on phones (screenshots checked)
 - [x] Hide the store Chat button on the customizer page (live store theme, backup kept)
 - [x] Published; live U-Surround order carries its picture, correct size and no Chat button over Checkout; test quote removed
+
+# Simplify layout choice (2026-12-15)
+- [x] Compare recorded checkout clicks before and after the selector; reported preliminary rates and test/attribution limitations
+- [x] Remove the selector and use Even for new/reset designs without changing saved layouts
+- [x] Test restoration, reset, all wizard steps on phone/desktop, and captured checkout payload (77 tests passed)
+- [ ] Publish and verify the live store designer

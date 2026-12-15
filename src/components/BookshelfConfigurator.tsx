@@ -254,8 +254,8 @@ export function BookshelfConfigurator() {
   const [cornerVariant, setCornerVariant] = useState<CornerVariant>(saved.cornerVariant ?? "outside")
   const [width, setWidth] = useState<number>(saved.width ?? defaultWidth)
   const [width2, setWidth2] = useState<number>(saved.width2 ?? 50)
-  // New designs start uneven; a design saved before the layout choice existed stays even.
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>("uneven")
+  // New and reset designs are even; returning designs keep their saved layout.
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>("even")
   // New designs start at White Oak; returning designs restore their chosen finish.
   const [selectedFinish, setSelectedFinish] = useState<string>("Oak/Oak")
   const [shelves, setShelves] = useState<ShelfConfig[]>(saved.shelves ?? [
@@ -364,7 +364,7 @@ export function BookshelfConfigurator() {
     setCornerVariant(restored.cornerVariant ?? "outside")
     setWidth(restored.width ?? defaultWidth)
     setWidth2(restored.width2 ?? 50)
-    setLayoutMode(parseLayoutMode(restored.layoutMode, restored.mainType ? "even" : "uneven"))
+    setLayoutMode(parseLayoutMode(restored.layoutMode, "even"))
     setSelectedFinish(FINISH_OPTIONS.find(f => f.id === restored.selectedFinish && !f.comingSoon)?.id ?? "Oak/Oak")
     const restoredEmail = loadQuoteEmail()
     const restoredStep = Number.isInteger(restored.stepIndex) ? Math.max(0, Math.min(4, restored.stepIndex)) : 0
@@ -671,7 +671,7 @@ export function BookshelfConfigurator() {
     setMainType("bookshelf")
     setCornerVariant("outside")
     setWidth(defaultWidth)
-    setLayoutMode("uneven")
+    setLayoutMode("even")
     setWidth2(50)
     const defaultShelves: ShelfConfig[] = [
       { height: 14, depth: 14 }, { height: 14, depth: 14 },
@@ -1448,32 +1448,7 @@ export function BookshelfConfigurator() {
         </React.Suspense>
         </Safe3DPreview>
       </div>
-      {/* Plain DOM over the canvas: never part of the checkout image or photo reference. */}
-      <div
-        role="group"
-        aria-label="Module layout"
-        data-testid="layout-switch"
-        className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 inline-flex rounded-full border border-border bg-background/90 p-0.5 shadow-xs"
-      >
-        {(["uneven", "even"] as const).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={layoutMode === mode}
-            onClick={() => {
-              if (layoutMode === mode) return
-              setLayoutMode(mode)
-              track("layout_change", { layout: mode, step: stepIndex, product_type: mainType })
-            }}
-            className={cn(
-              "min-h-9 rounded-full px-4 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors",
-              layoutMode === mode ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {mode === "uneven" ? "Uneven" : "Even"}
-          </button>
-        ))}
-      </div>
+
     </div>
   )
 

@@ -49,10 +49,14 @@ describe("uneven layout rule", () => {
     expect(nominalRowInsets(1, "uneven", CORNER_FREE_ENDS.arm2)).toEqual({ left: 0, right: 3 })
   })
 
-  it("starts new designs uneven and keeps older saved designs even", () => {
-    expect(parseLayoutMode(undefined, "uneven")).toBe("uneven")
+  it("defaults missing or invalid saved layouts to even", () => {
     expect(parseLayoutMode(undefined, "even")).toBe("even")
-    expect(parseLayoutMode("even", "uneven")).toBe("even")
+    expect(parseLayoutMode("invalid", "even")).toBe("even")
+  })
+
+  it("preserves both valid saved layouts", () => {
+    expect(parseLayoutMode("even", "even")).toBe("even")
+    expect(parseLayoutMode("uneven", "even")).toBe("uneven")
   })
 })
 
