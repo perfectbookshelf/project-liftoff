@@ -69,4 +69,4 @@
 - [x] Review step shows every wall for U-Surround and the low/high sides for Cathedral (test)
 - [x] Cathedral drawing labels no longer cut off; Corner view clear of the layout switch on phones (screenshots checked)
 - [x] Hide the store Chat button on the customizer page (live store theme, backup kept)
-- [ ] Publish and re-check U-Surround checkout thumbnail on the live site
+- [x] Published; live U-Surround order carries its picture, correct size and no Chat button over Checkout; test quote removed
