@@ -1230,7 +1230,6 @@ export function BookshelfConfigurator() {
     selectionName: reviewSizeLine,
     priceDelta: result ? formatPrice(totalPrice) : "Calculating…",
     description: "Check your design, then continue to secure checkout.",
-    hideNav: true,
     content: (
       <div className="space-y-8">
         {isLegacyType && (
@@ -1331,12 +1330,6 @@ export function BookshelfConfigurator() {
           <div className="text-center">
             {consultationLink("configurator_step5", "Prefer a call? Book a free consultation →")}
           </div>
-          <button
-            onClick={() => setStepIndex(stepIndex - 1)}
-            className="self-start text-[11px] tracking-[0.2em] font-medium uppercase text-foreground hover:text-brand-walnut mt-1"
-          >
-            ← Back
-          </button>
         </div>
 
         <ReviewSummaryLine quoteIndex={0} />

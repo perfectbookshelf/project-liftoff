@@ -94,11 +94,8 @@ describe("Step 2 dimensions persist across step navigation (Portal/Cathedral/U-S
       // Confirm we landed on Review.
       expect(screen.getByRole("button", { name: /checkout|processing/i })).toBeInTheDocument()
 
-      // Back 5 → 4 → 3 → 2 using the inline ← Back on review and the Back nav otherwise.
-      // Review's back button is "← Back" rendered as a <button>.
-      const reviewBack = screen.getAllByRole("button").find((b) => /back/i.test(b.textContent ?? ""))
-      expect(reviewBack, "review back button").toBeTruthy()
-      fireEvent.click(reviewBack!)  // → 4
+      // Back 5 → 4 → 3 → 2 with the top-bar Back, Review included.
+      fireEvent.click(screen.getByRole("button", { name: "Back" }))  // → 4
       clickNav(/^back$/i)            // → 3
       clickNav(/^back$/i)            // → 2
 

@@ -110,10 +110,8 @@ describe("Step 2 visual regression — layout + value labels survive 1→5→2 r
       clickNav(/^next$|^see quote$/i)        // → 4
       clickNav(/^review$/i)      // → 5
 
-      // Step 5 (Review) hides nav; use its inline ← Back.
-      const reviewBack = screen.getAllByRole("button").find((b) => /back/i.test(b.textContent ?? ""))
-      expect(reviewBack, "review back button").toBeTruthy()
-      fireEvent.click(reviewBack!)   // → 4
+      // Step 5 (Review) uses the same top-bar Back as every other step.
+      fireEvent.click(screen.getByRole("button", { name: "Back" }))   // → 4
       clickNav(/^back$/i)             // → 3
       clickNav(/^back$/i)             // → 2
 

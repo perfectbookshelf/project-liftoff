@@ -118,4 +118,22 @@ describe("BookshelfConfigurator — conversion features", () => {
     expect(screen.getByTestId("review-cards")).toHaveTextContent("Leslie S.")
     expect(screen.getByTestId("customer-photos").querySelectorAll("img")).toHaveLength(3)
   })
+
+  it("Review keeps Back in the top bar and has no second back control", () => {
+    render(<BookshelfConfigurator />)
+    for (let i = 0; i < 4; i++) clickNext()
+
+    // One Back only, and it sits in the shared bar directly above the tracker.
+    const backButtons = screen.getAllByRole("button", { name: /^back$/i })
+    expect(backButtons).toHaveLength(1)
+    const progress = screen.getByRole("navigation", { name: "Progress" })
+    expect(progress.previousElementSibling).toContainElement(backButtons[0])
+
+    // There is no Next after the last step.
+    expect(screen.queryByRole("button", { name: /^next$/i })).toBeNull()
+
+    // Pressing it returns to the Preview step.
+    fireEvent.click(backButtons[0])
+    expect(screen.getByRole("button", { name: /^review$/i })).toBeInTheDocument()
+  })
 })

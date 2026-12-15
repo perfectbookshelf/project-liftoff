@@ -18,8 +18,6 @@ export interface WizardStep {
   notice?: React.ReactNode
   /** Step body — the actual swatches/sliders/etc. */
   content: React.ReactNode
-  /** Hide the global Back/Next bar for this step (e.g. final review with its own CTA). */
-  hideNav?: boolean
   /** Disable Next on this step (e.g. required choice not made). */
   nextDisabled?: boolean
   /** Override the default "NEXT >" label, e.g. "REVIEW >". */
@@ -102,23 +100,24 @@ export function WizardShell({
                 {step.priceDelta ?? ""}
               </span>
             </div>
-            {/* Navigation sits immediately above the progress tracker. */}
-            {!step.hideNav && (
-              <div className="grid grid-cols-2 items-center pt-2 pb-2 gap-3">
-                <Button variant="outline"
-                  onClick={goPrev}
-                  disabled={safeIndex === 0}
-                  className={cn(
-                    "justify-self-start inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/30 bg-background px-3.5 py-2.5 text-[11px] sm:text-xs tracking-[0.18em] font-semibold uppercase text-foreground hover:border-foreground hover:bg-secondary active:translate-y-px transition-colors disabled:opacity-30 disabled:cursor-not-allowed",
-                    safeIndex === 0 && "invisible",
-                  )}
-                >
-                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
-                  Back
-                </Button>
+            {/* Navigation sits immediately above the progress tracker. The last
+                step has no Next — just Back, in the same place as every other step. */}
+            <div className="grid grid-cols-2 items-center pt-2 pb-2 gap-3">
+              <Button variant="outline"
+                onClick={goPrev}
+                disabled={safeIndex === 0}
+                className={cn(
+                  "justify-self-start inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/30 bg-background px-3.5 py-2.5 text-[11px] sm:text-xs tracking-[0.18em] font-semibold uppercase text-foreground hover:border-foreground hover:bg-secondary active:translate-y-px transition-colors disabled:opacity-30 disabled:cursor-not-allowed",
+                  safeIndex === 0 && "invisible",
+                )}
+              >
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden />
+                Back
+              </Button>
+              {safeIndex < total - 1 && (
                 <Button
                   onClick={goNext}
-                  disabled={safeIndex === total - 1 || (step.nextDisabled && !step.onNextBlocked)}
+                  disabled={step.nextDisabled && !step.onNextBlocked}
                   aria-disabled={(step.nextDisabled && !step.onNextBlocked) || undefined}
                   className={cn(
                     "justify-self-end inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 sm:px-5 py-2.5 text-[11px] sm:text-xs tracking-[0.18em] font-semibold uppercase active:translate-y-px transition-colors disabled:opacity-30 disabled:cursor-not-allowed",
@@ -132,8 +131,8 @@ export function WizardShell({
                   {step.nextLabel ?? "Next"}
                   <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
             <WizardProgress
               labels={steps.map((s) => s.progressLabel ?? s.label)}
               current={safeIndex}

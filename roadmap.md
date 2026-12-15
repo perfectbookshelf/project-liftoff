@@ -81,3 +81,9 @@
 - [x] Replace the step-4 photo card with a small shared Preview control near the 3D on all steps
 - [x] Test click-only generation, cached reopening, regeneration, errors and obsolete responses — 23 targeted tests passed
 - [x] Check mobile and desktop placement and all five steps — 375px and 1280px browser checks passed; Checkout stays enabled
+
+# Back on the last step (2026-12-15)
+- [x] Show Back in the top navigation bar on Review, in the same place as every other step
+- [x] Remove the "← Back" control at the bottom of Review
+- [x] Test the top-bar Back on Review and the step round-trips (147 tests passed; screenshot suite skipped — no /bin/chromium here)
+- [x] Check phone and desktop in the preview: one Back above the tracker, no Next, no bottom Back
