@@ -87,3 +87,7 @@
 - [x] Remove the "← Back" control at the bottom of Review
 - [x] Test the top-bar Back on Review and the step round-trips (147 tests passed; screenshot suite skipped — no /bin/chromium here)
 - [x] Check phone and desktop in the preview: one Back above the tracker, no Next, no bottom Back
+
+# Module depth in the preview (2026-12-15)
+- [x] Make the straight bookshelf's initial camera reveal the real side depth without changing furniture geometry, pricing or checkout
+- [x] Compare 7" and 14" shelves on phone and desktop; 12 focused 3D tests passed and the build is OK

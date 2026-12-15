@@ -20,3 +20,4 @@
 - Compact step testimonials use stable selections from the existing verbatim review source, without timers or invented quotes; retain fuller reviews on Review.
 
 - Keep the click-only photo Preview control in the shared 3D area, reusing a valid photo on reopen; this avoids duplicated controls and extra wizard height.
+- Start the straight bookshelf at a restrained three-quarter camera angle so its real module depth is visible; never exaggerate furniture geometry to make depth readable.
