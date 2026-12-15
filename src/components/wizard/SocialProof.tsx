@@ -36,10 +36,11 @@ function attribution(r: Review): string {
   return [r.name, r.location].filter(Boolean).join(" · ")
 }
 
-/** Step 1: star rating line plus one short customer quote. */
-export function ReviewSummaryLine() {
+/** Stable compact customer quote below each step’s controls. */
+export function ReviewSummaryLine({ quoteIndex = 0 }: { quoteIndex?: number }) {
   const summary = visibleSummary()
-  const quote = shortReviews(120)[0]
+  const quotes = shortReviews(120)
+  const quote = quotes[quoteIndex % quotes.length]
   if (!summary && !quote) return null
   return (
     <div className="border-y border-border py-3 space-y-1.5" data-testid="review-summary">

@@ -1,5 +1,5 @@
 # Architecture rules
-- Wizard Back/Next navigation sits immediately above the progress tracker, with no duplicate step heading; choices precede supporting descriptions and notices, and type testimonials follow choices to keep selections close to the 3D without sticky scrolling.
+- Wizard Back/Next navigation sits immediately above the progress tracker, with no duplicate step heading; choices precede supporting descriptions and notices, and compact testimonials on every step follow controls to keep selections close to the 3D without sticky scrolling.
 - Photo references use an isolated, grounded render of the existing furniture geometry; keep the interactive preview and checkout screenshots unchanged.
 - Photoreal generation stays in a server function and uses the image provider's editing contract; credentials never enter browser bundles.
 - Associate each photo request with a configuration revision and ignore obsolete results; wood changes never initiate paid generation without a click.
@@ -16,3 +16,5 @@
 - Row placement goes through `src/lib/row-layout.ts` (calculators, every 3D view, photo request, order properties); module x-positions are never computed inline, so the uneven layout stays identical in the preview, the photo and the workshop order.
 - The Uneven/Even switch is plain DOM over the preview, outside the canvas, so it works without WebGL and never appears in captured images.
 - Board trim is independent of module-side baguettes: the shared straight Board adds contrasting trim only when finishes differ, and Cathedral Board remains a full-size plain box, so horizontal corrections cannot remove vertical detail.
+
+- Compact step testimonials use stable selections from the existing verbatim review source, without timers or invented quotes; retain fuller reviews on Review.

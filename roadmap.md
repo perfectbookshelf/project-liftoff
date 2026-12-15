@@ -58,3 +58,7 @@
 - [x] Publish the fix and verify the deployed checkout adds exactly one shelf; remove the test quote and store contact
 - [x] Keep quote products out of search, collections, recommendations and public product pages; archive the 10 existing ordered quotes
 - [x] Leave BLACK20 expired; no reactivation requested
+
+# Testimonials throughout the customizer (2026-12-15)
+- [x] Add a compact real customer quote below controls on all five steps; retain final reviews and email testimonial
+- [x] Verify all steps at 375px and desktop, including unchanged navigation and scrolling

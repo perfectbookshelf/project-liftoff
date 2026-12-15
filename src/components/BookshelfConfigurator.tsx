@@ -959,6 +959,7 @@ export function BookshelfConfigurator() {
           )}
         </div>
       )}
+        <ReviewSummaryLine quoteIndex={1} />
         <div className="pt-4 border-t border-border">
           {consultationLink(
             "configurator_step2",
@@ -1080,6 +1081,7 @@ export function BookshelfConfigurator() {
             )
           })}
         </div>
+        <ReviewSummaryLine quoteIndex={2} />
         {!isValidQuoteEmail && (
           <div className="mt-4 p-4 border border-dashed border-brand-walnut/40 bg-secondary/40 space-y-3">
             <div className="flex items-baseline justify-between gap-3">
@@ -1236,6 +1238,7 @@ export function BookshelfConfigurator() {
             </div>
           </Button>
         )}
+        <ReviewSummaryLine quoteIndex={1} />
         {isPhotoRenderType(mainType) && previewUnavailable && (
           <p id="photo-unavailable" role="status" className="text-sm text-muted-foreground">
             Photo preview needs 3D graphics, which are unavailable in this browser. Try another browser or device. You can still review your design and checkout here.
@@ -1374,6 +1377,7 @@ export function BookshelfConfigurator() {
           </button>
         </div>
 
+        <ReviewSummaryLine quoteIndex={0} />
         <TrustList total={discountedTotal} />
 
         <ReviewCards />
