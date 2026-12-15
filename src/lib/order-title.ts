@@ -32,6 +32,22 @@ export function designSizeLine(config: any): string {
   return `${size} · ${shelfText}`
 }
 
+/** Overall size shown in the review summary: every wall of the type, not only the first width. */
+export function designDimensions(config: any): string {
+  const type: string = config?.mainType || "bookshelf"
+  const height = inchesLabel(config?.dimensions?.height ?? config?.height)
+  if (type === "corner") return `${inchesLabel(config?.width)} × ${inchesLabel(config?.width2)} × ${height}`
+  if (type === "usurround") {
+    const u = config?.uSurround || {}
+    return `${inchesLabel(u.w1)} + ${inchesLabel(u.w)} + ${inchesLabel(u.w2)} × ${height}`
+  }
+  if (type === "cathedral") {
+    const c = config?.cathedral || {}
+    return `${inchesLabel(c.width)} × ${inchesLabel(c.lowHeight)}–${inchesLabel(c.highHeight)}`
+  }
+  return `${inchesLabel(config?.width)} × ${height}`
+}
+
 export function lineItemTitle(config: any): string {
   const label = TITLE_LABELS[config?.mainType] ?? "Bookshelf"
   const finish = config?.finish ? ` · ${config.finish}` : ""

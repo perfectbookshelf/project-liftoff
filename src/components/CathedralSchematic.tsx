@@ -54,17 +54,19 @@ function DimensionLine({
 
 export function CathedralSchematic({ W, H, H1, direction, shelfYPositions }: CathedralSchematicProps) {
   const padding = 40
+  // Side room for the height labels, which sit outside the outline and were clipped at 40.
+  const sidePadding = 76
   const maxSvgWidth = 400
-  const scale = Math.min((maxSvgWidth - padding * 2) / W, (300 - padding * 2) / H1)
+  const scale = Math.min((maxSvgWidth - sidePadding * 2) / W, (300 - padding * 2) / H1)
 
   const w = W * scale
   const h1Scaled = H1 * scale
   const hScaled = H * scale
-  const svgWidth = w + padding * 2
+  const svgWidth = w + sidePadding * 2
   const svgHeight = h1Scaled + padding * 2
 
   const baseY = padding + h1Scaled
-  const baseX = padding
+  const baseX = sidePadding
 
   let outlinePath = ""
   if (direction === "left") {

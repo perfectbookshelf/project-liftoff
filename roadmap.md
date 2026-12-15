@@ -62,3 +62,11 @@
 # Testimonials throughout the customizer (2026-12-15)
 - [x] Add a compact real customer quote below controls on all five steps; retain final reviews and email testimonial
 - [x] Verify all steps at 375px and desktop, including unchanged navigation and scrolling
+
+# Live review on phone and desktop (2026-12-15)
+- [x] Walk all five types to the payment page on the live site, phone and desktop, direct and store page; remove test quotes and contacts
+- [x] U-Surround and Cathedral orders carry their design picture to checkout (preview check passed)
+- [x] Review step shows every wall for U-Surround and the low/high sides for Cathedral (test)
+- [x] Cathedral drawing labels no longer cut off; Corner view clear of the layout switch on phones (screenshots checked)
+- [x] Hide the store Chat button on the customizer page (live store theme, backup kept)
+- [ ] Publish and re-check U-Surround checkout thumbnail on the live site

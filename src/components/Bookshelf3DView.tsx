@@ -537,7 +537,8 @@ function CameraController({
         targetZ + distance * Math.cos(angleH)
       )
     } else if (isCorner) {
-      const dist = optimalDistance * 1.1
+      const shortCanvas = size.height < 320
+      const dist = optimalDistance * (shortCanvas ? 1.3 : 1.1)
       const centerX = -width / 4
       const centerZ = -(width2 || 0) / 4
       targetPosition = new THREE.Vector3(
@@ -545,7 +546,9 @@ function CameraController({
         totalHeight * 0.7 + targetYOffset,
         centerZ + dist * 0.7
       )
-      lookAt = new THREE.Vector3(centerX, totalHeight * 0.4 + targetYOffset, centerZ)
+      // In a short canvas (phones) aim lower so the model rises clear of the layout switch at the bottom edge.
+      const aimHeight = shortCanvas ? 0.12 : 0.4
+      lookAt = new THREE.Vector3(centerX, totalHeight * aimHeight + targetYOffset, centerZ)
     } else {
       targetPosition = new THREE.Vector3(0, totalHeight * 0.5 + targetYOffset, optimalDistance)
       lookAt = new THREE.Vector3(0, totalHeight / 2 + targetYOffset, 0)

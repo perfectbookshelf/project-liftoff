@@ -118,9 +118,10 @@ export const USurround3DView = forwardRef<USurround3DViewRef, USurround3DViewPro
       return () => timers.forEach(clearTimeout)
     }, [])
 
-    let captureFn: (() => Promise<string>) | null = null
+    // A ref, not a local: the canvas registers its capture once and it must survive re-renders.
+    const captureFn = useRef<(() => Promise<string>) | null>(null)
     useImperativeHandle(ref, () => ({
-      captureImage: async () => { if (captureFn) return await captureFn(); throw new Error("Canvas not ready") },
+      captureImage: async () => { if (captureFn.current) return await captureFn.current(); throw new Error("Canvas not ready") },
     }))
 
     const totalHeight = shelvesLeft.reduce((sum, s) => sum + s.height + 0.75, 0)
@@ -144,7 +145,7 @@ export const USurround3DView = forwardRef<USurround3DViewRef, USurround3DViewPro
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0, preserveDrawingBuffer: true }}
         >
           <Suspense fallback={<ModelLoadingFallback />}>
-            <CanvasCapture onReady={(fn) => { captureFn = fn }} />
+            <CanvasCapture onReady={(fn) => { captureFn.current = fn }} />
             <CameraController w1={w1} w={w} w2={w2} totalHeight={totalHeight} maxDepth={maxDepth} isMobile={isMobile} resetKey={resetCount} />
             <ambientLight intensity={0.6} />
             <directionalLight position={[15, 20, 10]} intensity={1.2} castShadow shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-bias={-0.00001} />

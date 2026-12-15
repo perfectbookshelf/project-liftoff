@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start"
 import { renderPhotoreal } from "@/lib/render-photo.functions"
 import { PreviewLoader } from "./PreviewLoader"
 import { Safe3DPreview } from "./Safe3DPreview"
-import { designSizeLine } from "@/lib/order-title"
+import { designSizeLine, designDimensions } from "@/lib/order-title"
 import { formatPrice, formatInches } from "@/lib/display-format"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
@@ -22,6 +22,7 @@ import { calculateBookshelf } from "@/lib/bookshelf-calculator"
 import { CORNER_FREE_ENDS, U_FREE_ENDS, parseLayoutMode, steppedRowNumbers, type LayoutMode } from "@/lib/row-layout"
 import type { Bookshelf3DViewRef } from "./Bookshelf3DView"
 import type { Cathedral3DViewRef } from "./Cathedral3DView"
+import type { USurround3DViewRef } from "./USurround3DView"
 
 import { createShopifyCheckout } from "@/lib/shopify-checkout"
 import { captureSvgAsPng } from "@/lib/svg-to-png"
@@ -284,6 +285,7 @@ export function BookshelfConfigurator() {
   const [appliedDiscount, setAppliedDiscount] = useState<AppliedDiscount | null>(null)
   const bookshelf3DRef = useRef<Bookshelf3DViewRef>(null)
   const cathedral3DRef = useRef<Cathedral3DViewRef>(null)
+  const uSurround3DRef = useRef<USurround3DViewRef>(null)
   const mainPreviewRef = useRef<HTMLDivElement>(null)
   const [isMobileDevice, setIsMobileDevice] = useState(false)
   const [photoStatus, setPhotoStatus] = useState<"idle" | "loading" | "done" | "error">("idle")
@@ -574,6 +576,12 @@ export function BookshelfConfigurator() {
     setShelves2(finalShelves.map(s => ({ ...s })))
   }
 
+  const reviewDimensions = designDimensions({
+    mainType, width, width2, dimensions: { height: totalHeight },
+    uSurround: { w1: uW1, w: uW, w2: uW2 },
+    cathedral: { width: cathW, lowHeight: cathH, highHeight: cathH1 },
+  })
+
   async function handleAddToCart() {
     if (!result || isAddingToCart) return
     setIsAddingToCart(true)
@@ -589,7 +597,12 @@ export function BookshelfConfigurator() {
     const finishOption = FINISH_OPTIONS.find((f) => f.id === selectedFinish)
     const finishLabel = finishOption?.label || selectedFinish
     let imageDataUrl: string | null = null
-    try { if (bookshelf3DRef.current) imageDataUrl = await bookshelf3DRef.current.captureImage() } catch { /* */ }
+    // Each type has its own 3D view; capture the one on screen so every order carries its render.
+    const activeView =
+      mainType === "cathedral" ? cathedral3DRef.current
+      : mainType === "usurround" ? uSurround3DRef.current
+      : bookshelf3DRef.current
+    try { if (activeView) imageDataUrl = await activeView.captureImage() } catch { /* */ }
     const schematicDataUrl = isLegacyType ? await captureSvgAsPng("[data-pbs-schematic]") : null
 
     const config = {
@@ -605,7 +618,7 @@ export function BookshelfConfigurator() {
       steppedRows,
       totalArea: totalArea.toFixed(2),
       pricePerSqFt: finishOption?.price.toFixed(2) || "0.00",
-      totalDimensions: `${toFraction(width)} x ${toFraction(totalHeight)}`,
+      totalDimensions: reviewDimensions,
       dimensions: { width, ...(mainType === "corner" ? { width2 } : {}), height: totalHeight },
       shelves,
       ...(mainType === "corner" ? { shelves2 } : {}),
@@ -1291,9 +1304,7 @@ export function BookshelfConfigurator() {
           <SummaryRow label="Finish" value={finishOption?.label ?? "—"} />
           <SummaryRow
             label="Dimensions"
-            value={mainType === "corner"
-              ? `${toFraction(width)} × ${toFraction(width2)} × ${toFraction(totalHeight)}`
-              : `${toFraction(width)} × ${toFraction(totalHeight)}`}
+            value={reviewDimensions}
           />
           <SummaryRow label="Shelves" value={`${shelves.length}${mainType === "corner" ? ` + ${shelves2.length}` : ""}`} />
         </div>
@@ -1408,6 +1419,7 @@ export function BookshelfConfigurator() {
           />
         ) : mainType === "usurround" ? (
           <USurroundLivePreview
+            ref={uSurround3DRef}
             finish={selectedFinish}
             w1={uW1} w={uW} w2={uW2}
             shelves={shelves}
@@ -1639,9 +1651,9 @@ const CathedralLivePreview = React.forwardRef<Cathedral3DViewRef, {
   )
 })
 
-function USurroundLivePreview({ finish, w1, w, w2, shelves, layout }: {
+const USurroundLivePreview = React.forwardRef<USurround3DViewRef, {
   finish: string; w1: number; w: number; w2: number; shelves: ShelfConfig[]; layout: LayoutMode
-}) {
+}>(function USurroundLivePreview({ finish, w1, w, w2, shelves, layout }, ref) {
   const data = useMemo(() => {
     try {
       const res = calculateUSurround({ w1, w, w2, shelvesLeft: shelves, shelvesFront: shelves, shelvesRight: shelves, finish, layout })
@@ -1654,6 +1666,7 @@ function USurroundLivePreview({ finish, w1, w, w2, shelves, layout }: {
   }, [w1, w, w2, shelves, finish, layout])
   return (
     <USurround3DView
+      ref={ref}
       w1={w1} w={w} w2={w2}
       shelvesLeft={shelves} shelvesFront={shelves} shelvesRight={shelves}
       modulesLeft={data.modulesLeft} modulesFront={data.modulesFront} modulesRight={data.modulesRight}
@@ -1661,7 +1674,7 @@ function USurroundLivePreview({ finish, w1, w, w2, shelves, layout }: {
       finish={finish} hideTooltip fillContainer
     />
   )
-}
+})
 
 /* ─── Per-type Step 2 (Dimensions) sub-bodies ─── */
 
