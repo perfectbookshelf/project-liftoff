@@ -8,13 +8,14 @@ vi.mock("@/components/Bookshelf3DView", async () => {
   const React = await import("react")
   return { Bookshelf3DView: React.forwardRef((_, ref) => {
     React.useImperativeHandle(ref, () => ({ captureImage: mocks.capture }))
-    return null
+    return <span data-testid="photo-preview-ready" />
   }) }
 })
 
 function click(name: string) { fireEvent.click(screen.getByRole("button", { name })) }
 async function finish() {
   render(<BookshelfConfigurator />)
+  await screen.findByTestId("photo-preview-ready")
   click("Next"); click("Next"); click("See Quote")
   await waitFor(() => expect(screen.getByRole("button", { name: "Generate AI photo render of your bookshelf" })).toBeInTheDocument())
 }

@@ -74,5 +74,5 @@
 # Simplify layout choice (2026-12-15)
 - [x] Compare recorded checkout clicks before and after the selector; reported preliminary rates and test/attribution limitations
 - [x] Remove the selector and use Even for new/reset designs without changing saved layouts
-- [x] Test restoration, reset, all wizard steps on phone/desktop, and captured checkout payload (77 tests passed)
-- [ ] Publish and verify the live store designer
+- [x] Test restoration, reset, all wizard steps on phone/desktop, and captured checkout payload (91 tests passed)
+- [ ] Verify the live store designer and payment page once the deployment serves the new version — publish requested twice; browser still showed the old selector despite published commit a1ff346
