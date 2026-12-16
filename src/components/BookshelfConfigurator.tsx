@@ -1478,7 +1478,7 @@ export function BookshelfConfigurator() {
                 <div className="flex flex-col items-center gap-3 text-muted-foreground">
                   <Loader2 className="h-8 w-8 animate-spin" />
                   <div className="text-[11px] tracking-[0.25em] uppercase">Rendering photoreal preview…</div>
-                  <p className="max-w-xs text-center text-sm leading-relaxed">Usually takes 10–20 seconds. You can close this and keep designing.</p>
+                  <p className="max-w-xs text-center text-sm leading-relaxed">Usually takes 10–20 seconds.</p>
                 </div>
               )}
               {photoStatus === "error" && (
