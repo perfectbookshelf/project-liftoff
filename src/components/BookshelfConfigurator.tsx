@@ -1161,6 +1161,7 @@ export function BookshelfConfigurator() {
           dimensions: dims,
           moduleCounts: moduleRows.map((row) => row.length),
           steppedRows,
+          rows: shelves.map((s) => ({ height: s.height, depth: s.depth })),
         },
       })
       if (revision !== photoRevision.current || requestKey !== latestPhotoConfig.current) return

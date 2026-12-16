@@ -10,6 +10,32 @@ export interface PhotoRenderInput {
   moduleCounts?: number[]
   /** 1-based numbers of the rows whose end modules sit 3" in from the board ends. */
   steppedRows?: number[]
+  /** Module height and front-to-back depth of each shelf row in inches, bottom row first. */
+  rows?: PhotoRow[]
+}
+
+export interface PhotoRow { height: number; depth: number }
+
+const inches = (value: number) => String(Math.round(value * 100) / 100)
+
+/** State each row's real front-to-back depth; the image model otherwise draws shallow modules. */
+export function describeDepth(rows: PhotoRow[] | undefined): string {
+  const valid = (rows ?? []).filter(row => row.height > 0 && row.depth > 0 && row.height <= 120 && row.depth <= 60).slice(0, 12)
+  if (valid.length === 0) return ""
+  const lines = valid.map((row, index) => {
+    const ratio = row.depth / row.height
+    const shape = Math.abs(ratio - 1) < 0.03
+      ? "each module side panel is a SQUARE, exactly as deep as it is tall"
+      : `each module side panel is ${inches(ratio)} times as deep as it is tall`
+    return `Row ${index + 1}${index === 0 ? " (bottom)" : index === valid.length - 1 ? " (top)" : ""}: modules ${inches(row.height)} inches tall and ${inches(row.depth)} inches deep front to back — ${shape}.`
+  })
+  const deepest = Math.max(...valid.map(row => row.depth))
+  const shallower = valid.map((row, index) => (row.depth < deepest ? index + 1 : 0)).filter(Boolean)
+  const stepped = shallower.length === 0
+    ? ` Every row has the same ${inches(deepest)}-inch depth, so the furniture is one straight block from front to back.`
+    : ` STEPPED DEPTH: row${shallower.length === 1 ? "" : "s"} ${shallower.join(", ")} ${shallower.length === 1 ? "is" : "are"} shallower than the ${inches(deepest)}-inch rows; keep each step exactly where the reference shows it.`
+  return `
+DEPTH (must be preserved exactly): the reference is drawn to scale, so the visible side panels show the true front-to-back depth. ${lines.join(" ")}${stepped} The horizontal boards are as deep as the modules they carry. Do NOT make the modules or boards shallower or thinner front to back than in the reference; this is deep furniture, not a shallow wall grid.`
 }
 
 /** Spell out, row by row, which bays are closed modules and which are open spaces. */
@@ -50,9 +76,9 @@ export function photoRenderForm(data: PhotoRenderInput): FormData {
 REFERENCE ROLE: the supplied image is the exact furniture design with its base already grounded. Furniture: ${data.typeLabel}, dimensions in inches: ${data.dimensions}, finish: ${data.finishLabel}.
 KEEP UNCHANGED: the exact silhouette, proportions, shelf count, stepped/sloped profile, divisions, open gaps between modules, panel thickness and material assignment. Do not add, remove or rearrange pieces. ${materials}${trimConstraint}
 ${baguettes}
-${openSpaces}
+${openSpaces}${describeDepth(data.rows)}
 CHANGE ONLY: the surrounding room, lighting and material realism. Show natural wood grain with clean handcrafted joinery, a modest modern residential room, daylight, off-white wall and light wood plank floor. No gallery, oversized loft or dramatic low-angle perspective.
 FLOOR CONTACT: preserve the grounded reference. The lowest existing board rests directly on the floor; its underside and floor meet with a tight contact shadow and absolutely no air gap. No levitation, wall mounting, feet, legs, pedestal, plinth or invented support. Keep the entire base and floor contact visible.
-COMPOSITION: full furniture clearly visible, approximately 75% of image height, natural eye-level three-quarter view, crisp furniture detail. No people, text, logos, books or decorations. Do not crop the top or base.`)
+COMPOSITION: full furniture clearly visible, approximately 75% of image height, crisp furniture detail. Keep EXACTLY the camera angle, viewpoint and perspective of the reference (a three-quarter view that shows the module sides); do not turn the furniture to face the camera. No people, text, logos, books or decorations. Do not crop the top or base.`)
   return form
 }

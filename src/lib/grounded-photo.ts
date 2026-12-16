@@ -1,5 +1,8 @@
 import * as THREE from "three"
 
+/** Horizontal camera angle of the photo reference only; the interactive preview stays frontal. */
+export const PHOTO_REFERENCE_YAW = THREE.MathUtils.degToRad(30)
+
 /** Clone only furniture, never the preview's elevated shadows or camera framing. */
 export function prepareGroundedPhoto(subject: THREE.Object3D, environment: THREE.Texture | null, floorColor: string) {
   subject.updateWorldMatrix(true, true)
@@ -41,9 +44,16 @@ export function prepareGroundedPhoto(subject: THREE.Object3D, environment: THREE
   scene.add(light)
 
   const camera = new THREE.PerspectiveCamera(40, 4 / 3, 0.1, span * 30)
-  const distance = Math.max(size.y / 2, size.x / (2 * camera.aspect)) / Math.tan(THREE.MathUtils.degToRad(20)) * 1.4 + size.z
-  camera.position.set(size.x * 0.15, size.y * 0.65, distance)
-  camera.lookAt(0, size.y * 0.45, 0)
+  // Three-quarter view: the module sides must be visible at their true depth,
+  // because the image model copies the depth it sees and invents it otherwise.
+  const yaw = PHOTO_REFERENCE_YAW
+  const footprintCenterZ = (bounds.min.z + bounds.max.z) / 2
+  const projectedWidth = size.x * Math.cos(yaw) + size.z * Math.sin(yaw)
+  const towardCamera = (size.x * Math.sin(yaw) + size.z * Math.cos(yaw)) / 2
+  const distance = Math.max(size.y / 2, projectedWidth / (2 * camera.aspect)) / Math.tan(THREE.MathUtils.degToRad(20)) * 1.4 + towardCamera
+  camera.position.set(Math.sin(yaw) * distance, size.y * 0.65, footprintCenterZ + Math.cos(yaw) * distance)
+  camera.lookAt(0, size.y * 0.45, footprintCenterZ)
+  camera.updateMatrixWorld(true)
   return { scene, camera, model, floor, light }
 }
 

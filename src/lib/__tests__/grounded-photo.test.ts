@@ -19,6 +19,18 @@ describe("photo reference", () => {
     expect(photo.floor.position.y).toBeCloseTo(-0.005)
     expect(photo.floor.receiveShadow).toBe(true)
   })
+  it.each([[160, 84, 14], [24, 96, 7], [70, 60, 14], [140, 30, 10]])("shows the sides and keeps a %i x %i x %i design in frame", (w, h, d) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d))
+    const photo = prepareGroundedPhoto(mesh, null, "#8f9499")
+    expect(photo.camera.position.x).toBeGreaterThan(0)
+    expect(Math.atan2(photo.camera.position.x, photo.camera.position.z)).toBeCloseTo(THREE.MathUtils.degToRad(30))
+    photo.camera.updateProjectionMatrix()
+    for (const x of [-w / 2, w / 2]) for (const y of [0, h]) for (const z of [-d / 2, d / 2]) {
+      const ndc = new THREE.Vector3(x, y, z).project(photo.camera)
+      expect(Math.abs(ndc.x)).toBeLessThan(0.95)
+      expect(Math.abs(ndc.y)).toBeLessThan(0.95)
+    }
+  })
   it("uploads real image bytes for the selected finish", () => {
     const form = photoRenderForm({ imageDataUrl: "data:image/png;base64,aGk=", finishId: "Oak/White", finishLabel: "White Oak / White", typeLabel: "Bookshelf", dimensions: "70 × 60" })
     expect(form.get("model")).toBe("openai/gpt-image-2.5-sunburst")
@@ -55,6 +67,21 @@ describe("photo request details", () => {
     expect(prompt).toContain("NO back panel")
     expect(prompt).toContain("Row 1 (bottom), left to right: MODULE | OPEN SPACE | MODULE | OPEN SPACE | MODULE — 3 modules, 2 open spaces.")
     expect(prompt).toContain("Row 2 (top), left to right: MODULE | OPEN SPACE | MODULE — 2 modules, 1 open space.")
+  })
+  it("states each row's real depth and height, bottom first", () => {
+    const prompt = String(photoRenderForm({ ...base, rows: [{ height: 14, depth: 14 }, { height: 14, depth: 14 }] }).get("prompt"))
+    expect(prompt).toContain("Row 1 (bottom): modules 14 inches tall and 14 inches deep front to back — each module side panel is a SQUARE")
+    expect(prompt).toContain("Every row has the same 14-inch depth")
+    expect(prompt).toContain("Keep EXACTLY the camera angle")
+    expect(prompt).not.toContain("natural eye-level three-quarter view")
+  })
+  it("names the shallower rows of a stepped profile", () => {
+    const prompt = String(photoRenderForm({ ...base, rows: [{ height: 14, depth: 14 }, { height: 12, depth: 9 }, { height: 12, depth: 9 }] }).get("prompt"))
+    expect(prompt).toContain("Row 2: modules 12 inches tall and 9 inches deep front to back — each module side panel is 0.75 times as deep as it is tall.")
+    expect(prompt).toContain("STEPPED DEPTH: rows 2, 3 are shallower than the 14-inch rows")
+  })
+  it("omits the depth section when no rows are sent", () => {
+    expect(String(photoRenderForm(base).get("prompt"))).not.toContain("DEPTH (must be preserved exactly)")
   })
   it("still states the open-space rule when no bay list is sent", () => {
     const prompt = String(photoRenderForm(base).get("prompt"))

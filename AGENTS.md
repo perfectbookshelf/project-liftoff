@@ -13,6 +13,7 @@
 - Checkout redirection uses one transport per click (top navigation, otherwise parent message, otherwise new tab); cart/add mutates the cart, so concurrent transports duplicate shelves.
 - Both checkout paths explicitly enable native Shopify discount codes through the shared draft-discount helper before returning an invoice; REST-created drafts otherwise block codes entered at checkout.
 - Photo requests send per-row module counts and a contrasting grey reference backdrop, and state baguettes and open bays in words (vertical baguettes stand proud and lap over the board edges above and below), because the image model otherwise closes empty bays and flattens the trim into a flush grid.
+- Photo requests also send each row's height and depth, and the photo reference alone is rendered from a three-quarter camera whose angle the prompt tells the model to keep; from a frontal reference the model invents shallow modules.
 - Row placement goes through `src/lib/row-layout.ts` (calculators, every 3D view, photo request, order properties); module x-positions are never computed inline, so the uneven layout stays identical in the preview, the photo and the workshop order.
 - Do not show a layout selector; new and reset designs use Even, while valid saved layouts remain unchanged so returning customers keep their design.
 - Board trim is independent of module-side baguettes: the shared straight Board adds contrasting trim only when finishes differ, and Cathedral Board remains a full-size plain box, so horizontal corrections cannot remove vertical detail.
