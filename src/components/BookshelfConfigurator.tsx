@@ -65,14 +65,13 @@ import { track } from "@/lib/track"
 import { CustomerPhotos, ReviewCards, ReviewSummaryLine, TrustList } from "./wizard/SocialProof"
 
 /**
- * Show an estimated price range from Step 2 on, before the email gate.
- * The exact price and coupon still unlock only after the email.
- * Flip to false to switch the test off; every funnel event records `pr`
- * so before/after can be compared in funnel_events.
+ * Show an estimated range on Size and the exact current price on Shelves.
+ * Email capture is optional; every funnel event records `pr` so the earlier
+ * price-range test remains comparable in funnel_events.
  */
 const SHOW_PRICE_RANGE = true
-/** Index of the step where the exact price first appears (Finish). */
-const PRICE_STEP_INDEX = 3
+/** Index of Shelves, where the exact current price first appears. */
+const EXACT_PRICE_STEP_INDEX = 2
 const CONSULTATION_URL = "https://www.perfectbookshelf.com/pages/book-a-consultation"
 
 type MainType = "rack" | "bookshelf" | "corner" | "cathedral" | "usurround"
@@ -366,9 +365,8 @@ export function BookshelfConfigurator() {
     setWidth2(restored.width2 ?? 50)
     setLayoutMode(parseLayoutMode(restored.layoutMode, "even"))
     setSelectedFinish(FINISH_OPTIONS.find(f => f.id === restored.selectedFinish && !f.comingSoon)?.id ?? "Oak/Oak")
-    const restoredEmail = loadQuoteEmail()
     const restoredStep = Number.isInteger(restored.stepIndex) ? Math.max(0, Math.min(4, restored.stepIndex)) : 0
-    setStepIndex(EMAIL_RE.test(restoredEmail) ? restoredStep : Math.min(2, restoredStep))
+    setStepIndex(restoredStep)
     if (Array.isArray(restored.shelves) && restored.shelves.length) setShelves(restored.shelves)
     if (Array.isArray(restored.shelves2) && restored.shelves2.length) setShelves2(restored.shelves2)
     setUW1(restored.uW1 ?? 50)
@@ -509,7 +507,7 @@ export function BookshelfConfigurator() {
       step: stepIndex,
       product_type: mainType,
       finish: selectedFinish,
-      value: stepIndex >= PRICE_STEP_INDEX ? totalPrice : undefined,
+      value: stepIndex >= EXACT_PRICE_STEP_INDEX ? totalPrice : undefined,
       currency: "USD",
     })
     redirectToCheckout(CONSULTATION_URL)
@@ -742,9 +740,22 @@ export function BookshelfConfigurator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepIndex])
 
-  /* Step 1 sets expectations; Steps 2–3 show a real estimate before the email gate. */
+  /* Size shows a range; Shelves shows the exact price for the current finish. */
   const priceNotice = (idx: number): React.ReactNode => {
-    const left = PRICE_STEP_INDEX - idx
+    if (idx === EXACT_PRICE_STEP_INDEX && result) {
+      return (
+        <div className="border-y border-border py-3 space-y-1" data-testid="price-current">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-[11px] tracking-[0.15em] uppercase text-muted-foreground">Current price</span>
+            <span className="text-lg font-display text-foreground whitespace-nowrap">{formatPrice(totalPrice)}</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            {finishOption?.label}. You can change the finish on the next step.
+          </p>
+        </div>
+      )
+    }
+    const left = EXACT_PRICE_STEP_INDEX - idx
     if (left <= 0) return undefined
     if (idx > 0 && priceRange) {
       return (
@@ -1020,11 +1031,8 @@ export function BookshelfConfigurator() {
     label: "Shelves",
     selectionName: `${typePrefix}${visibleCount} ${shelvesStepUnit}`,
     priceDelta: `${toFraction(shelvesStepHeight)} tall`,
-    notice: priceNotice(2),
     description: shelvesStepDescription,
     nextLabel: "See Quote",
-    nextDisabled: !isValidQuoteEmail,
-    onNextBlocked: openEmailSheet,
     content: (
       <div className="space-y-6">
         <div className="flex items-center justify-between border-y border-border py-4">
@@ -1094,36 +1102,23 @@ export function BookshelfConfigurator() {
             )
           })}
         </div>
-        <ReviewSummaryLine quoteIndex={2} />
+        {priceNotice(2)}
         {!isValidQuoteEmail && (
-          <div className="mt-4 p-4 border border-dashed border-brand-walnut/40 bg-secondary/40 space-y-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[11px] tracking-[0.2em] uppercase font-semibold text-foreground">
-                Pick wood &amp; finish on Step 4
-              </span>
-              <span className="text-[10px] tracking-[0.15em] uppercase text-brand-walnut whitespace-nowrap">
-                Affects price
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground leading-snug">
-              You'll choose your wood and color combination on the next step — final pricing locks in there.
+          <div className="border-y border-border py-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={openEmailSheet}
+              className="h-11 w-full rounded-none text-[11px] font-semibold uppercase tracking-[0.18em]"
+            >
+              Email me my quote
+            </Button>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">
+              Optional — save your design and receive the current quote.
             </p>
-            <div className="flex items-center gap-2 opacity-70 pointer-events-none select-none">
-              {FINISH_OPTIONS.slice(0, 6).map(f => (
-                <div key={f.id} className="w-9 h-9 rounded-full overflow-hidden border border-border relative flex-shrink-0">
-                  {f.color1 !== f.color2 ? (
-                    <div className="absolute inset-0 flex">
-                      <div className="w-1/2 h-full" style={{ backgroundColor: f.color1 }} />
-                      <div className="w-1/2 h-full" style={{ backgroundColor: f.color2 }} />
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0" style={{ backgroundColor: f.color1 }} />
-                  )}
-                </div>
-              ))}
-            </div>
           </div>
         )}
+        <ReviewSummaryLine quoteIndex={2} />
       </div>
     ),
   }
@@ -1427,7 +1422,7 @@ export function BookshelfConfigurator() {
         preview={preview}
         steps={steps}
         index={stepIndex}
-        onIndexChange={(next) => setStepIndex(next > 2 && !isValidQuoteEmail ? Math.min(2, next) : next)}
+        onIndexChange={setStepIndex}
         onReset={handleReset}
       />
       <TalkToUsSheet
@@ -1443,7 +1438,7 @@ export function BookshelfConfigurator() {
       <QuoteEmailSheet
         open={emailSheetOpen}
         initialEmail={quoteEmail}
-        priceRangeLabel={priceRange ? `${formatUsd(priceRange.low)} – ${formatUsd(priceRange.high)}` : undefined}
+        priceLabel={result ? formatPrice(totalPrice) : undefined}
         onClose={() => setEmailSheetOpen(false)}
         onSubmit={(email) => {
           setQuoteEmail(email)
@@ -1456,7 +1451,7 @@ export function BookshelfConfigurator() {
           track("generate_lead", {
             product_type: mainType,
             pr: SHOW_PRICE_RANGE,
-            value: priceRange ? Math.round((priceRange.low + priceRange.high) / 2) : undefined,
+            value: Math.round(totalPrice * 100) / 100,
             currency: "USD",
           })
           setEmailSheetOpen(false)

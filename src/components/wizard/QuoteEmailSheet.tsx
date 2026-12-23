@@ -10,7 +10,7 @@ interface QuoteEmailSheetProps {
   open: boolean
   onClose: () => void
   initialEmail: string
-  priceRangeLabel?: string
+  priceLabel?: string
   onSubmit: (email: string) => void
 }
 
@@ -29,11 +29,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
  * Mobile-first bottom sheet (becomes a centered modal on ≥sm screens) that
- * asks for the customer email before unlocking the quote. Self-contained:
+ * offers to email the current quote without blocking the wizard. Self-contained:
  * locks body scroll while open, traps initial focus on the input, closes on
  * Escape / backdrop tap, and never causes the underlying step panel to scroll.
  */
-export function QuoteEmailSheet({ open, onClose, initialEmail, priceRangeLabel, onSubmit }: QuoteEmailSheetProps) {
+export function QuoteEmailSheet({ open, onClose, initialEmail, priceLabel, onSubmit }: QuoteEmailSheetProps) {
   const [email, setEmail] = useState(initialEmail)
   const [touched, setTouched] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -124,7 +124,7 @@ export function QuoteEmailSheet({ open, onClose, initialEmail, priceRangeLabel, 
               GET YOUR QUOTE
             </h2>
             <p className="text-sm text-muted-foreground leading-snug">
-              Enter your email to see your custom price and keep your quote saved for later.
+              Enter your email to receive your custom quote and keep your design saved for later.
             </p>
           </div>
           <button
@@ -137,13 +137,13 @@ export function QuoteEmailSheet({ open, onClose, initialEmail, priceRangeLabel, 
           </button>
         </div>
 
-        {priceRangeLabel && (
-          <div className="mb-4 border-y border-border py-3" data-testid="email-price-range">
+        {priceLabel && (
+          <div className="mb-4 border-y border-border py-3" data-testid="email-price">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[11px] tracking-[0.15em] uppercase text-muted-foreground">Your estimated price</span>
-              <span className="text-xl font-display text-foreground whitespace-nowrap">{priceRangeLabel}</span>
+              <span className="text-[11px] tracking-[0.15em] uppercase text-muted-foreground">Your current price</span>
+              <span className="text-xl font-display text-foreground whitespace-nowrap">{priceLabel}</span>
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">Your exact price depends on the wood and finish you choose next.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Based on your current finish. You can change it on the next step.</p>
           </div>
         )}
 
@@ -211,7 +211,7 @@ export function QuoteEmailSheet({ open, onClose, initialEmail, priceRangeLabel, 
             disabled={!isValid}
             className="w-full h-11 text-[11px] tracking-[0.25em] uppercase font-medium"
           >
-            View My Quote
+            Email My Quote
             <ChevronRight className="h-3 w-3 ml-1" />
           </Button>
 

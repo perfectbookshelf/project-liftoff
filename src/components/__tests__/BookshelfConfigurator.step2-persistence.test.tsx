@@ -17,7 +17,7 @@ beforeEach(() => {
   // Always start from a clean wizard — defaults restored, no leftover saved state.
   try {
     localStorage.clear()
-    // Step 3 gates "Next" behind a saved quote email.
+    // Use a returning shopper so lead capture is exercised where relevant.
     localStorage.setItem("pbs_quote_email", "test@example.com")
   } catch { /* ignore */ }
 })

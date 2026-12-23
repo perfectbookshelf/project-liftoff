@@ -91,3 +91,9 @@
 # Module depth in the preview (2026-12-15)
 - [x] Restore the original frontal camera for straight bookshelves, as chosen by Fabrizio; geometry, pricing and checkout unchanged
 - [x] Verify frontal view, 14"→7" depth change and manual rotation on phone/desktop; Reset checked on desktop (not offered on phone); 12 focused 3D tests passed
+
+# Email-step drop-off (2026-12-23)
+- [x] Identify the largest abandonment point and inspect recorded runtime, click and checkout errors by device — 322 Shelves visits, 15 email completions, no recorded checkout_error
+- [x] Show the exact current price before optional email capture and let shoppers advance without an email
+- [x] Test the no-email and optional-email paths on phone and desktop, including saved-step restoration and checkout payload
+- [ ] After publish, compare Shelves → Preview and Review/Checkout against the 16–23 December baseline

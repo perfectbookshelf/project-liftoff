@@ -62,7 +62,7 @@ export interface PriceRange {
 }
 
 /**
- * Early price estimate shown before the email gate: the same area priced at
+ * Early price estimate shown on Size: the same area priced at
  * the cheapest and the most expensive available finish, rounded outwards to
  * `roundTo` so the exact price (shown after the email) always falls inside.
  * Returns null when there is nothing to price.

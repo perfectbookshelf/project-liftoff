@@ -53,7 +53,7 @@ if (!(Element.prototype as any).scrollIntoView) {
   ;(Element.prototype as any).scrollIntoView = function () {}
 }
 
-// The Step 3 email gate blocks navigation; seed a saved quote email for tests.
+// Most component tests use a returning shopper; optional-email tests clear this.
 beforeEach(() => {
   try { window.localStorage.setItem("pbs_quote_email", "test@example.com") } catch { /* ignore */ }
 })

@@ -9,7 +9,6 @@ import { BookshelfConfigurator } from "@/components/BookshelfConfigurator"
 beforeEach(() => {
   try {
     localStorage.clear()
-    localStorage.setItem("pbs_quote_email", "test@example.com")
   } catch {
     /* ignore */
   }
@@ -39,32 +38,43 @@ describe("BookshelfConfigurator — conversion features", () => {
     expect(within(nav).queryByRole("button")).toBeNull()
   })
 
-  it("shows the exact default-size estimate before the email gate", () => {
+  it("shows the default-size estimate on Size", () => {
     render(<BookshelfConfigurator />)
-    expect(screen.getByTestId("price-steps-left")).toHaveTextContent(/3 steps away/i)
+    expect(screen.getByTestId("price-steps-left")).toHaveTextContent(/2 steps away/i)
 
     // 69.75 × 59.75 in = 28.9427 sq ft. At $74.37–$99.24/sq ft,
     // rounded outwards to $50, the estimate must be $2,150–$2,900.
     clickNext()
     expect(screen.getByTestId("price-estimate")).toHaveTextContent("$2,150")
     expect(screen.getByTestId("price-estimate")).toHaveTextContent("$2,900")
-
-    clickNext()
-    expect(screen.getByTestId("price-estimate")).toHaveTextContent("$2,150")
-    expect(screen.getByTestId("price-estimate")).toHaveTextContent("$2,900")
   })
 
-  it("the exact finish price first appears on the Preview step", () => {
+  it("shows the exact current price and advances without an email", () => {
     const { container } = render(<BookshelfConfigurator />)
     clickNext() // → Dimensions
     clickNext() // → Shelves
-    expect(screen.getByTestId("price-estimate")).toHaveTextContent("$2,150 – $2,900")
-    clickNext() // → Preview (email already saved in setup)
-    const priceText = screen.getAllByText(/^\$[\d,.]+$/)[0].textContent ?? ""
-    const exact = Number(priceText.replace(/[$,]/g, ""))
-    expect(exact).toBeGreaterThan(0)
+    expect(screen.getByTestId("price-current")).toHaveTextContent("$2,622.67")
+    expect(screen.getByRole("button", { name: /email me my quote/i })).toBeInTheDocument()
+
+    clickNext() // → Preview, with no email saved
+    expect(screen.getByTestId("preview-word")).toHaveTextContent("Preview")
+    expect(screen.queryByRole("dialog")).toBeNull()
     // Never expose square footage or per-square-foot pricing.
     expect(container.textContent).not.toMatch(/sq|ft²|per square/i)
+  })
+
+  it("keeps emailed quotes available as an optional path", () => {
+    render(<BookshelfConfigurator />)
+    clickNext()
+    clickNext()
+    fireEvent.click(screen.getByRole("button", { name: /email me my quote/i }))
+    expect(screen.getByTestId("email-price")).toHaveTextContent("$2,622.67")
+
+    const input = screen.getByLabelText(/your email/i)
+    fireEvent.change(input, { target: { value: "shopper@example.com" } })
+    fireEvent.click(screen.getByRole("button", { name: /email my quote/i }))
+    expect(screen.getByTestId("preview-word")).toHaveTextContent("Preview")
+    expect(localStorage.getItem("pbs_quote_email")).toBe("shopper@example.com")
   })
 
   it("Step 4 is named Preview and shares the photo control", () => {
