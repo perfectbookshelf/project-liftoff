@@ -26,6 +26,7 @@ export type Database = {
           price: number | null
           product_type: string | null
         }
+        ComputedFields: never
         Insert: {
           config?: Json | null
           created_at?: string
@@ -70,6 +71,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           click_id_type?: string | null
           created_at?: string
@@ -124,6 +126,7 @@ export type Database = {
           step_reached: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -162,6 +165,7 @@ export type Database = {
           step: number | null
           step_name: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       funnel_sessions: {
@@ -182,6 +186,7 @@ export type Database = {
           utm_campaign: string | null
           utm_source: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
