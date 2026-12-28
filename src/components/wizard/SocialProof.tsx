@@ -132,6 +132,27 @@ export function CustomerPhotos() {
   )
 }
 
+function ShopifyCheckoutBadge() {
+  return (
+    <li
+      className="flex items-start gap-3 border border-border bg-muted/20 p-3"
+      data-testid="shopify-secure-checkout"
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-background">
+        <Lock className="h-4 w-4 text-brand-walnut" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.15em] text-foreground">
+          Secure checkout by Shopify
+        </div>
+        <p className="text-xs leading-snug text-muted-foreground">
+          Your payment is processed securely by Shopify. We never store your card details.
+        </p>
+      </div>
+    </li>
+  )
+}
+
 /** Review step reassurance: warranty, shipping and payment security. */
 export function TrustList({ total }: { total: number }) {
   const freeShipping = total >= STORE_FACTS.freeShippingThreshold
@@ -152,11 +173,6 @@ export function TrustList({ total }: { total: number }) {
           title: "Shipping calculated at checkout",
           detail: `Free ground shipping on orders over ${formatPrice(STORE_FACTS.freeShippingThreshold)} (${STORE_FACTS.freeShippingRegion}).`,
         },
-    {
-      icon: Lock,
-      title: "Secure checkout",
-      detail: "Payment is processed by Shopify. We never store your card details.",
-    },
   ]
   return (
     <ul className="space-y-3" data-testid="trust-list">
@@ -169,6 +185,7 @@ export function TrustList({ total }: { total: number }) {
           </div>
         </li>
       ))}
+      <ShopifyCheckoutBadge />
     </ul>
   )
 }

@@ -1285,6 +1285,8 @@ export function BookshelfConfigurator() {
           onRemove={() => { setAppliedDiscount(null); setReadyCheckoutUrl(null) }}
         />
 
+        <TrustList total={discountedTotal} />
+
         {checkoutError && (
           <div className="text-sm text-destructive border border-destructive/30 p-3">
             {checkoutError}
@@ -1329,7 +1331,6 @@ export function BookshelfConfigurator() {
         </div>
 
         <ReviewSummaryLine quoteIndex={0} />
-        <TrustList total={discountedTotal} />
 
         <ReviewCards />
         <CustomerPhotos />
