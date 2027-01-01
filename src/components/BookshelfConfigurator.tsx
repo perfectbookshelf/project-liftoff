@@ -36,6 +36,14 @@ import { QuoteEmailSheet } from "./wizard/QuoteEmailSheet"
 import { TalkToUsSheet } from "./wizard/TalkToUsSheet"
 
 
+declare global {
+  interface Window {
+    __lovableEvents?: {
+      track?: (event: string, properties?: Record<string, unknown>) => string | null
+    }
+  }
+}
+
 // Lazy-load heavy 3D views (three.js + @react-three/fiber + drei) so the
 // initial wizard bundle stays light. Quality is unchanged — same components,
 // just code-split out of the first paint.
@@ -294,11 +302,20 @@ export function BookshelfConfigurator() {
   const [previewUnavailable, setPreviewUnavailable] = useState(false)
   const handlePreviewUnavailable = React.useCallback(() => setPreviewUnavailable(true), [])
   const callRenderPhoto = useServerFn(renderPhotoreal)
+  const photoAttempt = useRef<{ sequence: number; started: number; step: number; product_type: string; pending: boolean } | null>(null)
+  const photoSequence = useRef(0)
+  const photoWindow = useRef<{ opened: number; displayed: boolean; loaded: boolean; failed: boolean } | null>(null)
   const photoRevision = useRef(0)
   const photoConfigKey = JSON.stringify({ mainType, selectedFinish, width, width2, shelves, shelves2, cathW, cathH, cathH1, cathDir, cornerVariant, uW1, uW, uW2, layoutMode })
   const latestPhotoConfig = useRef(photoConfigKey)
   latestPhotoConfig.current = photoConfigKey
   useEffect(() => {
+    const attempt = photoAttempt.current
+    if (attempt?.pending) {
+      attempt.pending = false
+      try { window.__lovableEvents?.track?.("project.photo_generation_invalidated", { sequence: attempt.sequence, step: attempt.step, product_type: attempt.product_type, elapsed_ms: Math.round(performance.now() - attempt.started) }) } catch { /* Measurement never blocks design changes. */ }
+    }
+    photoWindow.current = null
     photoRevision.current += 1
     setPhotoUrl(null)
     setPhotoError(null)
@@ -592,6 +609,9 @@ export function BookshelfConfigurator() {
       pr: SHOW_PRICE_RANGE,
     }
     track("checkout_click", checkoutParams)
+    if (photoAttempt.current) {
+      try { window.__lovableEvents?.track?.("project.photo_preview_continued", { sequence: photoAttempt.current.sequence, step: stepIndex, product_type: mainType, action: "checkout_click" }) } catch { /* Best effort. */ }
+    }
     const finishOption = FINISH_OPTIONS.find((f) => f.id === selectedFinish)
     const finishLabel = finishOption?.label || selectedFinish
     let imageDataUrl: string | null = null
@@ -1123,8 +1143,42 @@ export function BookshelfConfigurator() {
     ),
   }
 
+  function markPhotoDisplayed() {
+    const opened = photoWindow.current
+    const attempt = photoAttempt.current
+    if (!opened?.loaded || opened.failed || opened.displayed || !attempt || document.visibilityState !== "visible") return
+    opened.displayed = true
+    try { window.__lovableEvents?.track?.("project.photo_preview_displayed", { sequence: attempt.sequence, step: stepIndex, product_type: mainType, elapsed_ms: Math.round(performance.now() - attempt.started), window_ms: Math.round(performance.now() - opened.opened) }) } catch { /* Best effort. */ }
+  }
+  useEffect(() => {
+    if (!photoOpen) return
+    document.addEventListener("visibilitychange", markPhotoDisplayed)
+    return () => document.removeEventListener("visibilitychange", markPhotoDisplayed)
+  }, [photoOpen, stepIndex, mainType])
+
+  function closePhoto(source: "button" | "backdrop") {
+    const opened = photoWindow.current
+    if (opened && photoAttempt.current) {
+      try { window.__lovableEvents?.track?.("project.photo_preview_closed", { sequence: photoAttempt.current.sequence, step: stepIndex, product_type: mainType, state: photoStatus, source, window_ms: Math.round(performance.now() - opened.opened), displayed: opened.displayed }) } catch { /* Best effort. */ }
+    }
+    photoWindow.current = null
+    setPhotoOpen(false)
+  }
+
+  function reopenPhoto() {
+    photoWindow.current = { opened: performance.now(), displayed: false, loaded: false, failed: false }
+    try { window.__lovableEvents?.track?.("project.photo_preview_opened", { sequence: photoAttempt.current?.sequence ?? 0, step: stepIndex, product_type: mainType, source: "cached" }) } catch { /* Best effort. */ }
+    setPhotoOpen(true)
+  }
+
   const handleGeneratePhoto = async () => {
     if (!isPhotoRenderType(mainType) || photoStatus === "loading" || previewUnavailable) return
+    const attempt = { sequence: ++photoSequence.current, started: performance.now(), step: stepIndex, product_type: mainType, pending: true }
+    photoAttempt.current = attempt
+    photoWindow.current = { opened: attempt.started, displayed: false, loaded: false, failed: false }
+    try { window.__lovableEvents?.track?.("project.photo_preview_opened", { sequence: attempt.sequence, step: stepIndex, product_type: mainType, source: photoOpen ? "regenerate" : "generate" }) } catch { /* Best effort. */ }
+    try { window.__lovableEvents?.track?.("project.photo_generation_started", { sequence: attempt.sequence, step: attempt.step, product_type: attempt.product_type }) } catch { /* Best effort. */ }
+    let phase: "capture" | "generation" = "capture"
     const revision = ++photoRevision.current
     const requestKey = photoConfigKey
     const activeRef =
@@ -1147,6 +1201,7 @@ export function BookshelfConfigurator() {
           ? calculateCathedral(cathW, cathH, cathH1, shelves, cathDir, selectedFinish, layoutMode).modulesPerRow
           : (result?.shelves.map((s) => s.modules) ?? [])
       } catch { /* The photo still works without the bay list. */ }
+      phase = "generation"
       const res = await callRenderPhoto({
         data: {
           imageDataUrl: snapshot,
@@ -1160,10 +1215,14 @@ export function BookshelfConfigurator() {
         },
       })
       if (revision !== photoRevision.current || requestKey !== latestPhotoConfig.current) return
+      attempt.pending = false
+      try { window.__lovableEvents?.track?.("project.photo_generation_ready", { sequence: attempt.sequence, step: attempt.step, product_type: attempt.product_type, elapsed_ms: Math.round(performance.now() - attempt.started), window_open: photoWindow.current !== null }) } catch { /* Best effort. */ }
       setPhotoUrl(res.imageDataUrl)
       setPhotoStatus("done")
     } catch (e) {
       if (revision !== photoRevision.current || requestKey !== latestPhotoConfig.current) return
+      attempt.pending = false
+      try { window.__lovableEvents?.track?.("project.photo_preview_error", { sequence: attempt.sequence, step: attempt.step, product_type: attempt.product_type, category: phase, elapsed_ms: Math.round(performance.now() - attempt.started) }) } catch { /* Best effort. */ }
       setPhotoError(e instanceof Error ? e.message : "Something went wrong")
       setPhotoStatus("error")
     }
@@ -1395,7 +1454,7 @@ export function BookshelfConfigurator() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => photoUrl ? setPhotoOpen(true) : void handleGeneratePhoto()}
+            onClick={() => photoUrl ? reopenPhoto() : void handleGeneratePhoto()}
             disabled={photoStatus === "loading" || previewUnavailable}
             aria-label="Generate AI photo render of your bookshelf"
             aria-describedby={previewUnavailable ? "photo-unavailable" : undefined}
@@ -1423,7 +1482,12 @@ export function BookshelfConfigurator() {
         preview={preview}
         steps={steps}
         index={stepIndex}
-        onIndexChange={setStepIndex}
+        onIndexChange={(nextIndex) => {
+          if (nextIndex !== stepIndex && photoAttempt.current) {
+            try { window.__lovableEvents?.track?.("project.photo_preview_continued", { sequence: photoAttempt.current.sequence, step: nextIndex, product_type: mainType, action: nextIndex === 4 ? "review" : "navigation" }) } catch { /* Best effort. */ }
+          }
+          setStepIndex(nextIndex)
+        }}
         onReset={handleReset}
       />
       <TalkToUsSheet
@@ -1460,11 +1524,11 @@ export function BookshelfConfigurator() {
         }}
       />
       {photoOpen && (
-        <div className="fixed inset-0 z-[100] bg-foreground/85 flex items-center justify-center p-4 sm:p-8" onClick={() => setPhotoOpen(false)}>
+        <div className="fixed inset-0 z-[100] bg-foreground/85 flex items-center justify-center p-4 sm:p-8" onClick={() => closePhoto("backdrop")}>
           <div className="relative max-w-4xl w-full max-h-full flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
-              onClick={() => setPhotoOpen(false)}
+              onClick={() => closePhoto("button")}
               className="absolute -top-2 -right-2 sm:top-2 sm:right-2 z-10 h-10 w-10 rounded-full bg-background text-foreground flex items-center justify-center hover:bg-brand-walnut hover:text-background transition-colors"
               aria-label="Close"
             >
@@ -1482,7 +1546,14 @@ export function BookshelfConfigurator() {
                 <div className="text-sm text-destructive p-6 text-center max-w-md">{photoError}</div>
               )}
               {photoStatus === "done" && photoUrl && (
-                <img src={photoUrl} alt="Photoreal bookshelf render" className="w-full h-full object-contain" />
+                <img src={photoUrl} alt="Photoreal bookshelf render" className="w-full h-full object-contain"
+                  onLoad={() => { if (photoWindow.current) photoWindow.current.loaded = true; markPhotoDisplayed() }}
+                  onError={() => {
+                    if (!photoAttempt.current || !photoWindow.current || photoWindow.current.failed) return
+                    photoWindow.current.failed = true
+                    try { window.__lovableEvents?.track?.("project.photo_preview_error", { sequence: photoAttempt.current.sequence, step: stepIndex, product_type: mainType, category: "image", elapsed_ms: Math.round(performance.now() - photoAttempt.current.started) }) } catch { /* Best effort. */ }
+                  }}
+                />
               )}
             </div>
             <div className="flex items-center gap-4">

@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.photo_generation_invalidated": {
+      "event_schema_version": 1,
+      "description": "Design changed while photo attempt was pending; obsolete response discarded.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed_ms": {
+            "type": "integer"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_generation_ready": {
+      "event_schema_version": 1,
+      "description": "Photo response accepted for current design, whether window is open or closed.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed_ms": {
+            "type": "integer"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          },
+          "window_open": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_generation_started": {
+      "event_schema_version": 1,
+      "description": "User initiated a photo attempt including reference capture.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_preview_closed": {
+      "event_schema_version": 1,
+      "description": "Visitor closed photo window by button or backdrop.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "displayed": {
+            "type": "boolean"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "button",
+              "backdrop"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "loading",
+              "done",
+              "error"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "type": "integer"
+          },
+          "window_ms": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_preview_continued": {
+      "event_schema_version": 1,
+      "description": "Visitor navigated, reached Review or clicked Checkout after using photo Preview.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "navigation",
+              "review",
+              "checkout_click"
+            ],
+            "type": "string"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_preview_displayed": {
+      "event_schema_version": 1,
+      "description": "Photo image loaded in open window with document visible.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "elapsed_ms": {
+            "type": "integer"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          },
+          "window_ms": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_preview_error": {
+      "event_schema_version": 1,
+      "description": "Photo capture, generation or image loading failed, without error text.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "capture",
+              "generation",
+              "image"
+            ],
+            "type": "string"
+          },
+          "elapsed_ms": {
+            "type": "integer"
+          },
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "project.photo_preview_opened": {
+      "event_schema_version": 1,
+      "description": "Photo window opened for generation, regeneration or cached photo.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "product_type": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "generate",
+              "regenerate",
+              "cached"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}

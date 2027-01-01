@@ -97,3 +97,9 @@
 - [x] Show the exact current price before optional email capture and let shoppers advance without an email
 - [x] Test the no-email and optional-email paths on phone and desktop, including saved-step restoration and checkout payload
 - [ ] After publish, compare Shelves → Preview and Review/Checkout against the 16–23 December baseline
+
+# Photo Preview measurement (2027-01-01)
+- [x] Add generation, display, close, invalidation and continuation events without changing Preview
+- [x] Validate all eight event schemas and photo lifecycle on phone and desktop — 25 focused tests and 390px/1280px browser checks passed
+- [ ] Publish and confirm event delivery on the published app — awaits publication; local tests exercise calls but do not enter visitor analytics
+- [ ] First behavioural comparison — needs seven complete days of recorded visits after publication
